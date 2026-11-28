@@ -1,15 +1,5 @@
-import BlogCardSkeleton from "@/components/blog-card/skeleton";
+import FeedSkeleton from "@/components/modules/feed/feed-skeleton";
 
-interface IProps {}
-
-const FeedLoading = ({}: IProps) => {
-  return (
-    <div className="flex-1 space-y-6 w-full">
-      <BlogCardSkeleton />
-      <BlogCardSkeleton />
-      <BlogCardSkeleton />
-    </div>
-  );
-};
+const FeedLoading = () => <FeedSkeleton />;
 
 export default FeedLoading;

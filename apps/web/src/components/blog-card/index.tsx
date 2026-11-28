@@ -12,6 +12,14 @@ interface IProps extends IBlog {}
 
 const EXCERPT_LENGTH = 180;
 
+/**
+ * One article in the feed.
+ *
+ * The byline leads, because the feed is a list of people's writing before it is
+ * a list of titles. The cover is a plain framed image rather than a second
+ * link: the title already opens the article, and a duplicate link beside it
+ * only adds a tab stop.
+ */
 const BlogCard = ({
   author,
   title,
@@ -34,125 +42,159 @@ const BlogCard = ({
   // Show a counter only when the database actually holds a value for it, so a
   // brand new blog reads as new rather than as an abandoned one.
   const hasVotes = upVotes > 0 || downVotes > 0;
+  const hasStats = hasVotes || totalComments > 0 || totalViews > 0;
   const publishedOn = formatBlogDate(createdAt);
+  const articlePath = `/blogs/${slug}`;
+  const authorPath = author?.username
+    ? publicProfilePath(author.username)
+    : null;
 
   return (
     <article className="group w-full">
-      <Link
-        href={`/blogs/${slug}`}
-        className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-lg"
-      >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
-          <div className="min-w-0 flex-1">
-            <div className="mb-2 flex items-center gap-2 text-xs text-default-600">
-              <span className="rounded-full bg-default-100 px-2 py-0.5 font-medium text-default-600 dark:bg-default-50">
-                {category?.name}
-              </span>
-            </div>
-
-            <h2 className="text-pretty font-[family-name:var(--type-editorial)] text-xl font-semibold leading-[1.2] tracking-[-0.005em] text-foreground transition-colors group-hover:text-primary-accessible sm:text-[1.4rem]">
-              {title}
-            </h2>
-
-            {excerpt && (
-              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-default-600">
-                {excerpt}
-              </p>
-            )}
-          </div>
-
-          {coverImage && (
-            <div className="w-full shrink-0 overflow-hidden rounded-[10px] bg-default-100 sm:w-40 sm:rounded-lg lg:w-44">
-              <div className="sm:relative sm:aspect-[16/10]">
-                <Image
-                  className="h-auto w-full object-contain sm:hidden"
-                  src={coverImage}
-                  alt=""
-                  width={1200}
-                  height={675}
-                  sizes="100vw"
-                />
-                <Image
-                  className="hidden object-cover sm:block"
-                  src={coverImage}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 176px, 160px"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-      </Link>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="flex items-start gap-3">
+        {authorPath ? (
+          <Link
+            href={authorPath}
+            aria-label={`${author?.fullName ?? "Author"} profile`}
+            className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+          >
+            <UserAvatar
+              className="size-8"
+              src={author?.profilePicture}
+              name={author?.fullName}
+              showFallback
+            />
+          </Link>
+        ) : (
           <UserAvatar
-            className="size-6 shrink-0"
-            radius="full"
+            className="size-8 shrink-0"
             src={author?.profilePicture}
             name={author?.fullName}
             showFallback
           />
-          <Link
-            href={
-              author?.username ? publicProfilePath(author.username) : "#"
-            }
-            className="truncate text-xs font-medium text-foreground hover:text-primary-accessible"
-          >
-            {author?.fullName}
-          </Link>
-          {publishedOn && (
-            <>
-              <span aria-hidden className="text-default-600">
-                ·
-              </span>
-              <time
-                dateTime={createdAt}
-                className="whitespace-nowrap text-xs text-default-600"
-              >
-                {publishedOn}
-              </time>
-            </>
-          )}
-        </div>
+        )}
 
-        {(hasVotes || totalComments > 0 || totalViews > 0) && (
-          <div className="flex items-center gap-3 text-xs tabular-nums text-default-600">
-            {hasVotes && (
-              <span className="flex items-center gap-2" aria-label="Votes">
-                <span className="flex items-center gap-1">
-                  <BiUpvote aria-hidden size={14} />
-                  {upVotes}
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-5">
+            {authorPath ? (
+              <Link
+                href={authorPath}
+                className="truncate rounded font-medium text-foreground hover:text-primary-accessible focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+              >
+                {author?.fullName}
+              </Link>
+            ) : (
+              <span className="truncate font-medium text-foreground">
+                {author?.fullName}
+              </span>
+            )}
+
+            {author?.username && (
+              <span className="truncate text-default-600">
+                @{author.username}
+              </span>
+            )}
+
+            {publishedOn && (
+              <>
+                <span aria-hidden className="text-default-500">
+                  ·
                 </span>
-                {downVotes > 0 && (
-                  <span className="flex items-center gap-1">
-                    <BiDownvote aria-hidden size={14} />
-                    {downVotes}
-                  </span>
-                )}
-              </span>
+                <time
+                  dateTime={createdAt}
+                  className="whitespace-nowrap text-default-600"
+                >
+                  {publishedOn}
+                </time>
+              </>
             )}
-            {totalComments > 0 && (
-              <span
-                className="flex items-center gap-1"
-                aria-label={`${totalComments} comments`}
-              >
-                <AiOutlineComment aria-hidden size={14} />
-                {totalComments}
-              </span>
-            )}
-            {totalViews > 0 && (
-              <span
-                className="flex items-center gap-1"
-                aria-label={`${totalViews} views`}
-              >
-                <HiOutlineEye aria-hidden size={14} />
-                {totalViews}
+
+            {category?.name && (
+              <span className="ml-auto hidden shrink-0 rounded-full bg-default-100 px-2 py-0.5 text-[11px] font-medium text-default-600 sm:inline dark:bg-default-50">
+                {category.name}
               </span>
             )}
           </div>
-        )}
+
+          <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start">
+            <div className="min-w-0 flex-1">
+              <Link
+                href={articlePath}
+                className="block rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+              >
+                <h2 className="text-pretty font-[family-name:var(--type-editorial)] text-xl font-semibold leading-[1.25] tracking-[-0.005em] text-foreground transition-colors group-hover:text-primary-accessible sm:text-[1.35rem]">
+                  {title}
+                </h2>
+
+                {excerpt && (
+                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-default-600">
+                    {excerpt}
+                  </p>
+                )}
+              </Link>
+            </div>
+
+            {coverImage && (
+              <div
+                aria-hidden
+                className="w-full shrink-0 overflow-hidden rounded-[10px] border border-default/60 bg-default-100 sm:w-40 lg:w-44"
+              >
+                <div className="relative aspect-[16/10]">
+                  <Image
+                    className="object-cover"
+                    src={coverImage}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 176px, (min-width: 640px) 160px, 100vw"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {hasStats && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs tabular-nums text-default-600">
+              {hasVotes && (
+                <span
+                  className="flex items-center gap-1.5"
+                  aria-label={`${upVotes} upvotes${
+                    downVotes > 0 ? `, ${downVotes} downvotes` : ""
+                  }`}
+                >
+                  <BiUpvote aria-hidden size={14} />
+                  {upVotes}
+                  {downVotes > 0 && (
+                    <span className="ml-1 flex items-center gap-1">
+                      <BiDownvote aria-hidden size={14} />
+                      {downVotes}
+                    </span>
+                  )}
+                </span>
+              )}
+
+              {totalComments > 0 && (
+                <Link
+                  href={`${articlePath}#comments`}
+                  className="flex items-center gap-1.5 rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                  aria-label={`${totalComments} comments`}
+                >
+                  <AiOutlineComment aria-hidden size={14} />
+                  {totalComments}
+                </Link>
+              )}
+
+              {totalViews > 0 && (
+                <span
+                  className="flex items-center gap-1.5"
+                  aria-label={`${totalViews} views`}
+                >
+                  <HiOutlineEye aria-hidden size={14} />
+                  {totalViews}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </article>
   );

@@ -54,10 +54,13 @@ Conventions: [`Rules.md`](./Rules.md).
   card shows the top eight by blog count and links to `/categories`, which is
   the mobile entry point for the whole list.
 - Feed tabs: one list in `components/modules/feed/feed-tabs.ts`, read by the
-  left rail and the phone row. `All` is `/` (everything published, in the site's
-  order, the one tab a signed-out visitor gets), `Personalized` is `/personalized`
-  (topics first), `Following` is `/following` (newest first, from the writers
-  followed).
+  centred switch in the header on the three feed lists and by the phone row
+  below `lg`. The switch is hidden on `/search` and `/categories`, where there
+  is one filtered list rather than a choice. The left rail is the site index
+  (Feed, Categories, Community, More), not the list switch. `All` is `/`
+  (everything published, in the site's order, the one tab a signed-out visitor
+  gets), `Personalized` is `/personalized` (topics first), `Following` is
+  `/following` (newest first, from the writers followed).
   The two personal tabs need a session, so they are not drawn without one.
 - Following: paged by the API from `readFollowingPage` in `blog.ranking.ts`, not
   from `GET /blogs/feed` (that one leaves out the reader's own articles).
@@ -427,6 +430,24 @@ Things known to be wrong or unfinished, in the order they matter.
 
 One line per meaningful change in state, with the phase it came from. This is
 the only history section here.
+
+- 2026-11-29: The feed shell is pinned to the viewport edges. The header no
+  longer caps its content at `max-w-page`; the left and right rails sit against
+  the left and right edges, and the reading column takes the space between them
+  with a hairline on each side. The three list tabs moved into the header as a
+  centred segmented switch (`feed-tabs-switch.tsx`), and the old switch above
+  the column is gone. The left rail became the reference's flat icon list
+  (Feed, Categories, Community, then More: About, Contact) with the current
+  row's neutral pill, the member block, Support and help, copyright and theme
+  at its foot; the left rail ad was removed. The rail newsletter title now uses
+  interface type (14px semibold) rather than the display face.
+
+- 2026-11-28: The feed took the screenshot's reading composition. The column is
+  one bordered surface with a heading row and hairline-separated article rows.
+  Each article leads with its byline and ends with its counters. Right-rail
+  cards share one panel treatment. Loading states follow the new column. No new
+  content was invented: the rail keeps categories, the newsletter and the site
+  links.
 
 - 2026-11-20: Profile edits save again. The "Save profile" button sat outside
   the `<form>` that `THForm` renders, because `ProfileEditFrame` wrapped the

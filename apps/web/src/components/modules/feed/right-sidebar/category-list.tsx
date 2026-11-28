@@ -95,7 +95,7 @@ const Categories = ({
   return (
     <section
       aria-labelledby="feed-categories-title"
-      className="rounded-[10px] border border-default/50 p-5"
+      className="rounded-[10px] border border-default/60 bg-content-1 p-4"
     >
       <h2 id="feed-categories-title" className="text-sm font-semibold">
         Categories

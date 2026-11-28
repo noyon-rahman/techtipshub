@@ -34,3 +34,13 @@ export const visibleFeedTabs = (signedIn: boolean | null) =>
   signedIn === null
     ? [feedTabs[0]]
     : feedTabs.filter((tab) => !tab.requiresSession || signedIn);
+
+/**
+ * The three screens that are a choice between lists. `/search` and a category
+ * page are one filtered list, so they keep the article shell without the
+ * switch, and the header shows the site links instead.
+ */
+export const isFeedListPath = (pathname: string | null) =>
+  pathname === feedPath ||
+  pathname === personalFeedPath ||
+  pathname === followingPath;

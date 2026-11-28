@@ -18,7 +18,7 @@ const legalLinks = [
 
 const MiniFooter = () => {
   return (
-    <div className="w-full space-y-5 rounded-xl border border-default/50 p-5">
+    <div className="w-full space-y-5 rounded-[10px] border border-default/60 bg-content-1 p-4">
       <div className="space-y-3">
         <h3 className="text-sm font-semibold">Links</h3>
         <ul className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-default-600">

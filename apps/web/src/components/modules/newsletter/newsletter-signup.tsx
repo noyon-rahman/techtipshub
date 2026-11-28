@@ -23,6 +23,12 @@ interface IProps {
   /** One line under the heading, for what this list actually is. */
   description?: string;
   className?: string;
+  /**
+   * The heading's type, for a rail card that should read as interface text
+   * rather than as an editorial title. Left off, the newsletter keeps the
+   * site's display face.
+   */
+  titleClassName?: string;
 }
 
 const fieldClass =
@@ -47,6 +53,7 @@ const NewsletterSignup = ({
   title,
   description,
   className = "",
+  titleClassName,
 }: IProps) => {
   const methods = useForm({
     resolver: zodResolver(newsletterSignupSchema),
@@ -87,7 +94,10 @@ const NewsletterSignup = ({
       {title && (
         <h2
           id={`${id}-heading`}
-          className="font-[family-name:var(--type-editorial)] text-lg font-semibold leading-tight tracking-[-0.01em]"
+          className={
+            titleClassName ??
+            "font-[family-name:var(--type-editorial)] text-lg font-semibold leading-tight tracking-[-0.01em]"
+          }
         >
           {title}
         </h2>

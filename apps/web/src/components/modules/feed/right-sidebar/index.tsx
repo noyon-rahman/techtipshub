@@ -21,8 +21,9 @@ const RightSideBar = () => {
         <div className="shrink-0">
           <NewsletterSignup
             layout="stack"
-            className="rounded-xl border border-default/50 p-5"
+            className="rounded-[10px] border border-default/60 bg-content-1 p-4"
             title="The monthly roundup"
+            titleClassName="text-sm font-semibold"
             description="One email a month with the articles worth your time."
           />
         </div>

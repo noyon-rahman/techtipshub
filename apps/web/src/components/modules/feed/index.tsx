@@ -194,56 +194,67 @@ const FeedBlogs = ({
 
   return (
     <div className="w-full">
-      <header className="mb-6 border-b border-default/60 pb-4">
-        <h1 className="font-[family-name:var(--type-editorial)] text-3xl font-semibold leading-[1.1] tracking-[-0.01em]">
-          {heading}
-        </h1>
-        <p className="mt-1 text-sm text-default-600">{description}</p>
+      <div className="overflow-hidden rounded-[10px] border border-default/60 bg-content-1">
+        <header className="border-b border-default/60 px-4 py-4 sm:px-5">
+          <h1 className="font-display text-2xl font-semibold leading-[1.15] tracking-[-0.01em]">
+            {heading}
+          </h1>
+          <p className="mt-1 text-sm leading-relaxed text-default-600">
+            {description}
+          </p>
 
-        {/* `All` holds everything published, so it is the one place a reader
-            with topics can be pointed at the list built from them. It is left
-            off the personalized list itself, where it would point at the page
-            the reader is already on. */}
-        {!filtered && !isFollowing && title === "All" && username && (
-          <Link
-            href={personalFeedPath}
-            className="mt-2 inline-block text-sm font-medium text-default-700 underline decoration-default-400 underline-offset-2 hover:text-foreground hover:decoration-foreground"
-          >
-            Want your topics first? Open Personalized
-          </Link>
-        )}
-      </header>
-      <div className="divide-y divide-default/60">
-        {blogs.map((blog, index) => (
-          <Fragment key={blog?._id}>
-            <div className="py-6 first:pt-0">
-              <BlogCard {...blog} />
-            </div>
-            {/* One unit per four cards, after the fourth card. The leading
-                `blogs.length > 4` check keeps a short feed ad free. */}
-            {blogs.length > 4 && (index + 1) % 4 === 0 && (
-              <div className="pb-6">
-                <AdSlot
-                  placement="feed-inline"
-                  className="mt-0 rounded-[10px] border border-default/60 bg-default-50/30 px-3 pb-3"
-                />
+          {/* `All` holds everything published, so it is the one place a reader
+              with topics can be pointed at the list built from them. It is left
+              off the personalized list itself, where it would point at the page
+              the reader is already on. */}
+          {!filtered && !isFollowing && title === "All" && username && (
+            <Link
+              href={personalFeedPath}
+              className="mt-2 inline-block rounded text-sm font-medium text-default-700 underline decoration-default-400 underline-offset-2 hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Want your topics first? Open Personalized
+            </Link>
+          )}
+        </header>
+
+        <div className="divide-y divide-default/60">
+          {blogs.map((blog, index) => (
+            <Fragment key={blog?._id}>
+              <div className="px-4 py-5 sm:px-5 sm:py-6">
+                <BlogCard {...blog} />
               </div>
-            )}
-          </Fragment>
-        ))}
-      </div>
-      <div className="py-6 text-center text-sm text-default-600" ref={ref}>
-        {hasMore ? (
-          <div className="space-y-6">
-            <BlogCardSkeleton />
-            <BlogCardSkeleton />
-          </div>
-        ) : (
-          blogs.length > 0 &&
-          (filtered
-            ? "You've reached the end of these results."
-            : "You've reached the end of the feed.")
-        )}
+              {/* One unit per four cards, after the fourth card. The leading
+                  `blogs.length > 4` check keeps a short feed ad free. */}
+              {blogs.length > 4 && (index + 1) % 4 === 0 && (
+                <div className="px-4 pb-5 sm:px-5">
+                  <AdSlot
+                    placement="feed-inline"
+                    className="mt-0 rounded-[10px] border border-default/60 bg-default-50/30 px-3 pb-3"
+                  />
+                </div>
+              )}
+            </Fragment>
+          ))}
+        </div>
+
+        <div
+          className={`px-4 py-6 text-center text-sm text-default-600 sm:px-5 ${
+            blogs.length > 0 ? "border-t border-default/60" : ""
+          }`}
+          ref={ref}
+        >
+          {hasMore ? (
+            <div className="space-y-6">
+              <BlogCardSkeleton />
+              <BlogCardSkeleton />
+            </div>
+          ) : (
+            blogs.length > 0 &&
+            (filtered
+              ? "You've reached the end of these results."
+              : "You've reached the end of the feed.")
+          )}
+        </div>
       </div>
     </div>
   );

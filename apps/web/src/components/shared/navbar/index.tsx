@@ -21,6 +21,8 @@ import {
 } from "react-icons/fi";
 import { useUser } from "@/context/user.provider";
 import { siteConfig } from "@/config/site";
+import FeedTabsSwitch from "@/components/modules/feed/feed-tabs-switch";
+import { isFeedListPath } from "@/components/modules/feed/feed-tabs";
 import { Logo } from "@/components/shared/logo";
 import LoginLogoutSwitch from "@/components/ui/login-logout-switch";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
@@ -64,6 +66,7 @@ export const Navbar = () => {
   const pathname = usePathname();
   const { user } = useUser();
   const [menuOpen, setMenuOpen] = useState(false);
+  const onFeedList = isFeedListPath(pathname);
 
   // A drawer left open must not survive a navigation it did not trigger: a
   // back gesture or a link inside the page would otherwise return the reader
@@ -108,86 +111,111 @@ export const Navbar = () => {
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-default/50 bg-background/85 backdrop-blur-md print:hidden">
-      <div className="mx-auto flex h-16 w-full max-w-page items-center gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Menu and brand */}
-        <div className="flex shrink-0 items-center">
-          <button
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            onClick={toggleMenu}
-            className="-ml-2 flex size-11 items-center justify-center rounded-[6px] text-default-600 transition-colors hover:bg-default-100 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:order-2 sm:ml-1 sm:size-9 lg:hidden"
-          >
-            {menuOpen ? (
-              <FiX className="size-5" aria-hidden />
-            ) : (
-              <FiMenu className="size-5" aria-hidden />
-            )}
-          </button>
-
-          <Link
-            href="/"
-            aria-label="TechTipsHub home"
-            className="flex items-center rounded-[6px] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:order-1"
-          >
-            <Logo size="md" wordClass="text-[0.9375rem] sm:text-base" />
-          </Link>
-        </div>
-
-        {/* Primary navigation */}
-        <nav aria-label="Main" className="ml-2 hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {siteConfig.navItems.map((item) => {
-              const active = isActivePath(pathname, item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`inline-flex h-9 items-center rounded-[6px] px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                      active
-                        ? "bg-primary/12 font-semibold text-primary-accessible"
-                        : "font-medium text-default-600 hover:bg-default-100/80 hover:text-foreground"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        {/* Actions: consistent 36px (h-9) height on sm+, 44px tap targets on phones */}
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <div className="hidden w-64 items-center lg:flex">
-            <NavbarSearchInput />
-          </div>
-
-          <div className="flex items-center lg:hidden">
-            <NavbarSearchInput compact />
-          </div>
-
-          {user ? (
-            <Button
-              as={Link}
-              href={writeBlogPath}
-              size="sm"
-              radius="sm"
-              color="primary"
-              startContent={<HiOutlinePencilSquare className="text-base" />}
-              aria-label="Write a blog"
-              className="hidden h-9 rounded-[6px] px-3.5 text-sm font-semibold shadow-none transition-transform active:scale-95 sm:inline-flex"
+        <div className="relative flex h-16 w-full items-center gap-4 px-4">
+          {/* Menu and brand */}
+          <div className="flex shrink-0 items-center">
+            <button
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={toggleMenu}
+              className="-ml-2 flex size-11 items-center justify-center rounded-[6px] text-default-600 transition-colors hover:bg-default-100 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:order-2 sm:ml-1 sm:size-9 lg:hidden"
             >
-              Write
-            </Button>
-          ) : null}
+              {menuOpen ? (
+                <FiX className="size-5" aria-hidden />
+              ) : (
+                <FiMenu className="size-5" aria-hidden />
+              )}
+            </button>
 
-          <LoginLogoutSwitch />
+            <Link
+              href="/"
+              aria-label="TechTipsHub home"
+              className="flex items-center rounded-[6px] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:order-1"
+            >
+              <Logo size="md" wordClass="text-[1.0625rem] sm:text-lg" />
+            </Link>
+          </div>
+
+          {/* On a feed list the centre holds the three lists, as the reference
+              does. Everywhere else it holds the site's own pages. */}
+          {onFeedList ? (
+            <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 justify-center px-4 lg:flex">
+              <nav aria-label="Feeds" className="pointer-events-auto">
+                <FeedTabsSwitch />
+              </nav>
+            </div>
+          ) : (
+            <nav aria-label="Main" className="ml-2 hidden lg:block">
+              <ul className="flex items-center gap-1">
+                {siteConfig.navItems.map((item) => {
+                  const active = isActivePath(pathname, item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`inline-flex h-9 items-center rounded-[6px] px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                          active
+                            ? "bg-primary/12 font-semibold text-primary-accessible"
+                            : "font-medium text-default-600 hover:bg-default-100/80 hover:text-foreground"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
+
+          {/* Actions: consistent 36px (h-9) height on sm+, 44px tap targets on phones */}
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {!onFeedList && (
+              <div className="hidden w-64 items-center lg:flex">
+                <NavbarSearchInput />
+              </div>
+            )}
+
+            <div
+              className={
+                onFeedList ? "flex items-center" : "flex items-center lg:hidden"
+              }
+            >
+              <NavbarSearchInput compact />
+            </div>
+
+            {user ? (
+              onFeedList ? (
+                <Link
+                  href={writeBlogPath}
+                  aria-label="Write a blog"
+                  className="hidden size-9 items-center justify-center rounded-[6px] border border-default/60 text-default-600 transition-colors hover:bg-default-100 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:flex"
+                >
+                  <HiOutlinePencilSquare className="size-4" aria-hidden />
+                </Link>
+              ) : (
+                <Button
+                  as={Link}
+                  href={writeBlogPath}
+                  size="sm"
+                  radius="sm"
+                  color="primary"
+                  startContent={<HiOutlinePencilSquare className="text-base" />}
+                  aria-label="Write a blog"
+                  className="hidden h-9 rounded-[6px] px-3.5 text-sm font-semibold shadow-none transition-transform active:scale-95 sm:inline-flex"
+                >
+                  Write
+                </Button>
+              )
+            ) : null}
+
+            <LoginLogoutSwitch />
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
 
       {/* Mobile slide-over drawer. Rendered as a sibling outside <header> so
           header's backdrop-blur does not create a containing block for fixed positioning. */}
