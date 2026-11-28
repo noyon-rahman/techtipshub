@@ -1,4 +1,3 @@
-import PageHero from "@/components/editorial/page-hero";
 import Container from "@/components/ui/container";
 import { legalConfig, legalPages } from "@/config/legal";
 import Link from "next/link";
@@ -34,7 +33,6 @@ const tocLinkClasses =
  */
 const LegalPage = ({ title, summary, sections, currentHref }: IProps) => {
   const otherPages = legalPages.filter((page) => page.href !== currentHref);
-  const currentPage = legalPages.find((page) => page.href === currentHref);
 
   return (
     <main>
@@ -42,31 +40,32 @@ const LegalPage = ({ title, summary, sections, currentHref }: IProps) => {
       <section className="border-b border-default/60">
         <Container>
           <div className="py-12 lg:py-16">
-            <PageHero
-              eyebrow={currentPage?.label ?? "Legal"}
-              title={title}
-              lede={summary}
-              meta={
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-default/60 pt-5 text-sm text-default-600">
-                  <span>
-                    Last updated{" "}
-                    <time
-                      dateTime={legalConfig.lastUpdated}
-                      className="font-medium text-default-700"
-                    >
-                      {legalConfig.lastUpdatedLabel}
-                    </time>
-                  </span>
-                  <a
-                    href={`mailto:${legalConfig.contactEmail}`}
-                    className="inline-flex items-center gap-1.5 font-medium text-primary-accessible underline-offset-4 hover:underline"
+            <header className="max-w-3xl">
+              <h1 className="text-pretty font-[family-name:var(--type-editorial)] text-4xl font-semibold leading-[1.05] tracking-[-0.015em] text-balance md:text-[3.25rem]">
+                {title}
+              </h1>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-default-600">
+                {summary}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-default/60 pt-5 text-sm text-default-600">
+                <span>
+                  Last updated{" "}
+                  <time
+                    dateTime={legalConfig.lastUpdated}
+                    className="font-medium text-default-700"
                   >
-                    <BiEnvelope aria-hidden className="size-4" />
-                    Ask a question
-                  </a>
-                </div>
-              }
-            />
+                    {legalConfig.lastUpdatedLabel}
+                  </time>
+                </span>
+                <a
+                  href={`mailto:${legalConfig.contactEmail}`}
+                  className="inline-flex items-center gap-1.5 font-medium text-primary-accessible underline-offset-4 hover:underline"
+                >
+                  <BiEnvelope aria-hidden className="size-4" />
+                  Ask a question
+                </a>
+              </div>
+            </header>
           </div>
         </Container>
       </section>

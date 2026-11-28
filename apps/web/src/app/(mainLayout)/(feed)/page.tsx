@@ -14,17 +14,17 @@ import { Metadata } from "next";
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
-  title: "All articles",
+  title: "Recent articles",
   description:
-    "Stay updated with the latest tech tips, tutorials, and articles. Explore our feed to discover trending posts and expert insights across various technology topics.",
+    "The newest tech tips, tutorials and articles from TechTipsHub. Switch to For you for your topics, or Following for the writers you follow.",
   keywords:
     "TechTipsHub, tech feed, latest articles, tutorials, technology, programming, web development, software, gadgets",
   alternates: { canonical: "/" },
   openGraph: {
     url: "/",
-    title: "All articles",
+    title: "Recent articles",
     description:
-      "Discover the latest tech tips, tutorials, and trends on the TechTipsHub feed. Stay informed with expert insights and curated content.",
+      "The newest writing on TechTipsHub, plus your topics and the writers you follow.",
   },
 };
 
@@ -40,6 +40,7 @@ const INITIAL_NUMBERS_OF_BLOGS = "10";
 export default async function Home() {
   const data = await getBlogs({
     limit: INITIAL_NUMBERS_OF_BLOGS,
+    sort: "newest",
   });
   const blogs = (data?.data as IBlog[]) || [];
 
@@ -54,5 +55,5 @@ export default async function Home() {
     );
   }
 
-  return <FeedBlogs initialBlogs={blogs} />;
+  return <FeedBlogs initialBlogs={blogs} tabbed />;
 }

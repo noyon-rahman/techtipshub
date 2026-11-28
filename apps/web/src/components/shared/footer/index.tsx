@@ -3,7 +3,6 @@ import { Logo } from "@/components/shared/logo";
 import NewsletterSignup from "@/components/modules/newsletter/newsletter-signup";
 import { legalConfig, legalPages } from "@/config/legal";
 import { categoriesPath } from "@/lib/feed-routes";
-import FollowingLink from "./following-link";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FiArrowRight, FiMail } from "react-icons/fi";
@@ -48,13 +47,10 @@ const LinkGroup = ({
   title,
   id,
   links,
-  extra,
 }: {
   title: string;
   id: string;
   links: { label: string; href: string }[];
-  /** Rendered after the static links, inside the same list. */
-  extra?: ReactNode;
 }) => (
   <nav aria-labelledby={id}>
     <h2 id={id} className="tth-label-sm">
@@ -68,7 +64,6 @@ const LinkGroup = ({
           </Link>
         </li>
       ))}
-      {extra}
     </ul>
   </nav>
 );
@@ -161,12 +156,7 @@ const Footer = () => {
           </div>
 
           <div className="py-0 md:py-1">
-            <LinkGroup
-              title="Read"
-              id="footer-read"
-              links={readLinks}
-              extra={<FollowingLink />}
-            />
+            <LinkGroup title="Read" id="footer-read" links={readLinks} />
           </div>
 
           <div className="md:py-1">

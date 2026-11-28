@@ -53,19 +53,19 @@ Conventions: [`Rules.md`](./Rules.md).
   gated body, votes, comments, follow, view counting, related reading. The feed
   card shows the top six by blog count and links to `/categories`, which is
   the mobile entry point for the whole list.
-- Feed tabs: one list in `components/modules/feed/feed-tabs.ts`, read by the
-  centred switch in the header on the three feed lists and by the phone row
-  below `lg`. The switch is hidden on `/search` and `/categories`, where there
-  is one filtered list rather than a choice. The left rail is the site index
-  (Feed, Categories, Community, More), not the list switch. `All` is `/`
-  (everything published, in the site's order, the one tab a signed-out visitor
-  gets), `Personalized` is `/personalized` (topics first), `Following` is
-  `/following` (newest first, from the writers followed).
-  The two personal tabs need a session, so they are not drawn without one.
-- Following: paged by the API from `readFollowingPage` in `blog.ranking.ts`, not
-  from `GET /blogs/feed` (that one leaves out the reader's own articles).
-  Following nobody is an empty page with authors to follow, never a 404; the
-  page tells the two empty states apart by `meta.following`.
+- Feed tabs: three client-side tabs on `/`, Recent / For you / Following, in
+  `components/modules/feed/feed-tabs.ts` and `feed-tab-provider.tsx`. They
+  change the list in place and never change the URL. Recent is newest first;
+  For you is the reader's own order; Following calls `readFollowingPageAction`
+  and shows the sign-in or follow-empty state when there is nothing to show.
+  The tabs sit in the header on `/` and in the phone row. The feed pages live
+  under `(mainLayout)/(feed)`; `/personalized` and `/following` are deleted.
+  The left rail is Feed and Categories, not the list switch.
+- Following: paged by the API from `readFollowingPage` in `blog.ranking.ts`,
+  through `getFollowingUsersBlogs` and the `readFollowingPageAction` server
+  action. Following nobody is an empty Following tab, not a 404; the action
+  returns `meta.following` so the tab can tell "nobody followed" from "nothing
+  published yet".
 - Feed order: one engagement ranking for everyone (`blog.ranking.ts`), your
   topics first for a signed-in reader who picked some, and a reason line that
   says which one you are looking at. `/search` and `/categories/<name>` stay
@@ -430,6 +430,36 @@ Things known to be wrong or unfinished, in the order they matter.
 
 One line per meaningful change in state, with the phase it came from. This is
 the only history section here.
+
+- 2026-11-30: The light page background is white (`#FFFFFF`, was `#FCFAF6`).
+  The admin shell keeps the old warm paper through `bg-admin-paper` (`#FCFAF6`
+  in light, `#141315` in dark), so its white cards still read as sheets on a
+  desk. In dark mode the main layout's header and reading panel use the default
+  `#141315`; `content1` stays for raised cards such as the newsletter and the
+  article author panel. `DESIGN.md` records the new Paper token and the admin
+  exception.
+
+- 2026-11-30: The site frame is split by page kind, and the feed layout folder
+  is gone. The feed pages (home, categories, search) live under
+  `(mainLayout)/(feed)`; the main layout owns the rails and the `FeedTabProvider`
+  that the header and list share. The three feed lists are now client-side tabs,
+  Recent / For you / Following, with no routes: `/personalized` and `/following`
+  are deleted, and the left rail is Feed and Categories. Following uses
+  `readFollowingPageAction` and the existing follow API, with sign-in and
+  follow-empty states. About, Contact and Features moved to `(publicLayout)`:
+  their own slim header (brand and a back-to-feed link) and the footer, with no
+  rails and none of the feed bar's switch, search or account controls. The auth
+  screens moved to `(authLayout)`: a brand-only header around the existing auth
+  shell, no footer and none of the main navbar. The account pages moved to
+  `(accountLayout)` with a brand and account-menu header around the existing
+  account rail; the editor pages moved to `(editorLayout)` with the same slim
+  header around the composer. The follower lists and unsubscribe stay in the
+  main layout bare. The legal documents moved to `(legalLayout)`, a minimal
+  back-link header with no footer. The feed, articles, members, account and
+  editor carry no footer. The Features, About,
+  Contact and Support links left the navbar, the mobile drawer and the left rail;
+  the footer on the publication pages is now their only home. The right rail's
+  mini footer was deleted.
 
 - 2026-11-29: The feed shell is pinned to the viewport edges. The header no
   longer caps its content at `max-w-page`; the left and right rails sit against

@@ -91,7 +91,7 @@ export default async function CategoryFeed({ params }: Props) {
             All categories
           </Link>
         </div>
-        <div className="rounded-[10px] border border-default/60 bg-content-1 px-6 py-16 text-center">
+        <div className="rounded-[10px] border border-default/60 bg-content-1 dark:bg-background px-6 py-16 text-center">
           <h1 className="font-[family-name:var(--type-editorial)] text-2xl font-semibold">
             Nothing in {category.name} yet
           </h1>

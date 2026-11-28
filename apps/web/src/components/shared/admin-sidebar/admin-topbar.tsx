@@ -522,7 +522,7 @@ export default function AdminTopbar() {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-default/60 bg-background lg:rounded-t-2xl">
+    <header className="sticky top-0 z-30 border-b border-default/60 bg-admin-paper lg:rounded-t-2xl">
       <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-7">
         <button
           type="button"

@@ -4,7 +4,7 @@ import {
   REFRESH_TOKEN_COOKIE,
 } from "@/lib/fetch-with-auth";
 import { publicProfilePath, requiresSession } from "@/lib/blog-routes";
-import { categoryPath, personalFeedPath, searchPath } from "@/lib/feed-routes";
+import { categoryPath, feedPath, searchPath } from "@/lib/feed-routes";
 import { normaliseRouteUsername } from "@/utils/username";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -41,8 +41,8 @@ const isAdminApiPath = (pathname: string) => pathname.startsWith("/api/admin/");
  * `src/app/…/route.ts` instead, which sees the request before the router
  * normalises a trailing slash.
  *
- * `/you` is a synonym retired early: the reader's own list is `/personalized`,
- * named for what it shows, and the old address is kept alive in `LEGACY_EXACT`.
+ * `/you` is a synonym retired early: the reader's own list is a tab on the
+ * feed now, so the old address lands on the feed.
  */
 const LEGACY_REDIRECTS: { prefix: string; to: (rest: string) => string }[] = [
   {
@@ -76,9 +76,9 @@ const LEGACY_REDIRECTS: { prefix: string; to: (rest: string) => string }[] = [
 const LEGACY_EXACT: Record<string, string> = {
   "/write-blog": "/blogs/new",
   "/me/blogs/new": "/blogs/new",
-  // The reader's own list was `/you` before it was named for what it shows.
+  // The reader's own list used to be `/you`. It is a tab on the feed now.
   // A query string survives: the exact-match redirect only replaces the path.
-  "/you": personalFeedPath,
+  "/you": feedPath,
 };
 
 /** Settings addresses from every past shape; they resolve to the profile. */

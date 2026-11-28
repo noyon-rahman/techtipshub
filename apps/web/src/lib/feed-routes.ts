@@ -1,27 +1,13 @@
 /**
- * The three places a reader can browse articles, and what each one means:
+ * The feed and its filtered views.
  *
- *   /            All.           Everything published, in the site's own order.
- *   /personalized Personalized. Signed in only; the reader's topics lead.
- *   /following   Following.     Signed in only; newest first, from the writers
- *                               the reader chose.
- *
- * The labels match these meanings, because a tab has to be true for everyone
- * who can see it. The rail, the phone row and the page headings all read these
- * constants, so a tab cannot end up pointing at another screen's path.
+ * The three lists (Recent, For you, Following) are client-side tabs on `/`, so
+ * they have no paths of their own. Only the filters that must be linkable and
+ * prerenderable get a URL: `/search` and `/categories/<name>`.
  */
 
-/** The feed: every published article, and the site's front door. */
+/** The feed: the site's front door. */
 export const feedPath = "/";
-
-/**
- * The reader's own list: the same articles, with the topics on the account
- * first. Signed in only, so the name is always earned.
- */
-export const personalFeedPath = "/personalized";
-
-/** Articles from the members the reader follows, newest first. */
-export const followingPath = "/following";
 
 /**
  * The paths for the two filtered views of the feed.

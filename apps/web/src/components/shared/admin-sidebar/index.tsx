@@ -359,7 +359,7 @@ const AdminSidebar = () => {
             role="dialog"
             aria-modal="true"
             aria-label="Admin menu"
-            className="absolute inset-y-0 left-0 flex w-[min(18rem,88vw)] flex-col border-r border-default/60 bg-background shadow-xl"
+            className="absolute inset-y-0 left-0 flex w-[min(18rem,88vw)] flex-col border-r border-default/60 bg-admin-paper shadow-xl"
           >
             <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-default/60 px-3">
               {brand()}

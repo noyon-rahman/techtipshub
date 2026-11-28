@@ -830,6 +830,7 @@ const EditBlog = ({
             categoryList.categories,
           ),
           coverUrl: displayedCover,
+          author: blog.author,
           authorName: blog.author?.fullName,
           createdAt: blog.createdAt,
           totalViews: blog.totalViews,

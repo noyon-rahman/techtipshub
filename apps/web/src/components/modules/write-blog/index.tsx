@@ -754,6 +754,14 @@ const WriteBlog = () => {
               categoryList.categories,
             ) ?? values.categoryName,
           coverUrl: showCover ? (coverAsset?.url ?? previewUrl) : null,
+          author: user
+            ? {
+                _id: user._id,
+                fullName: user.name,
+                username: user.username,
+                profilePicture: user.profilePicture,
+              }
+            : undefined,
           authorName: user?.name,
         }}
       />

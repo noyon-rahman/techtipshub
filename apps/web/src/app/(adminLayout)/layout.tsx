@@ -58,7 +58,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
         <AdminSidebar />
 
         <div className="flex min-h-dvh min-w-0 flex-col lg:p-2 lg:pl-0">
-          <div className="flex min-h-dvh min-w-0 flex-1 flex-col overflow-x-clip bg-background lg:min-h-[calc(100dvh-1rem)] lg:rounded-2xl lg:border lg:border-default/60 lg:shadow-[0_1px_3px_rgba(20,19,21,0.05)] dark:lg:shadow-none">
+          <div className="flex min-h-dvh min-w-0 flex-1 flex-col overflow-x-clip bg-admin-paper lg:min-h-[calc(100dvh-1rem)] lg:rounded-2xl lg:border lg:border-default/60 lg:shadow-[0_1px_3px_rgba(20,19,21,0.05)] dark:lg:shadow-none">
             <AdminTopbar />
 
             <main

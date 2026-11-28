@@ -136,7 +136,7 @@ const GetUserByIdPage = async ({ params }: Props) => {
   return (
     <section className="py-10 lg:py-14">
       <Container>
-        <div>
+        <div className="mx-auto w-full max-w-read">
           <ProfileHeader
             user={user}
             blogCount={totalBlogs}

@@ -8,7 +8,9 @@ import type { BlogEditor } from "@/components/editor/rich-text-editor";
 import AutoGrowTextarea from "@/components/modules/write-blog/auto-grow-textarea";
 import CategoryPicker from "@/components/modules/write-blog/category-picker";
 import TagInput from "@/components/modules/write-blog/tag-input";
-import { ICategory } from "@/types";
+import { ArticleTags } from "@/components/modules/blog/article-tags";
+import UserAvatar from "@/components/ui/user-avatar";
+import { ICategory, IUser } from "@/types";
 import { formatBlogDate } from "@/utils";
 import type { TArticleAccess } from "@techtipshub/shared";
 import {
@@ -886,6 +888,7 @@ export const PreviewModal = ({
     category?: string;
     coverUrl?: string | null;
     authorName?: string;
+    author?: Partial<IUser>;
     createdAt?: string;
     totalViews?: number;
     totalComments?: number;
@@ -920,53 +923,98 @@ export const PreviewModal = ({
             </ModalHeader>
             <ModalBody className={`py-8 ${FRAME_GUTTERS}`}>
               <article className="mx-auto w-full max-w-read">
-                <header className="space-y-5">
+                <header>
                   {blog.category && (
-                    <span className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 tth-label-sm text-primary-accessible">
-                      {blog.category}
-                    </span>
+                    <p>
+                      <span className="tth-label text-primary-accessible">
+                        {blog.category}
+                      </span>
+                    </p>
                   )}
 
-                  {/* The published headline is the editorial face, as it is on the article page. */}
-                  <h1 className="text-pretty font-[family-name:var(--type-editorial)] text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.015em] sm:text-[2.4rem] lg:text-[2.75rem]">
+                  <h1 className="mt-2 text-pretty font-[family-name:var(--type-editorial)] text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.015em] sm:text-[2.4rem] lg:text-[2.75rem]">
                     {blog.title.trim() || "Untitled"}
                   </h1>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-default/60 pb-5 text-xs text-default-600">
-                    {blog.authorName && (
-                      <span className="text-sm font-semibold text-foreground">
-                        {blog.authorName}
-                      </span>
-                    )}
-                    {date && <time dateTime={blog.createdAt}>{date}</time>}
-                    {minutes && <span>{minutes} min read</span>}
-                    {typeof blog.totalViews === "number" && (
-                      <span className="tabular-nums">
-                        {blog.totalViews.toLocaleString()}{" "}
-                        {blog.totalViews === 1 ? "view" : "views"}
-                      </span>
-                    )}
-                    {typeof blog.totalComments === "number" && (
-                      <span className="tabular-nums">
-                        {blog.totalComments.toLocaleString()}{" "}
-                        {blog.totalComments === 1 ? "comment" : "comments"}
-                      </span>
-                    )}
+                  <div className="mt-7 border-y border-default/60 py-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <UserAvatar
+                          className="size-10 shrink-0"
+                          src={blog.author?.profilePicture}
+                          name={blog.author?.fullName ?? blog.authorName}
+                          showFallback
+                        />
+
+                        <div className="min-w-0">
+                          <p className="truncate font-sans text-sm font-semibold leading-5">
+                            {blog.author?.fullName ?? blog.authorName ?? "You"}
+                          </p>
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-default-600">
+                            {blog.author?.username && (
+                              <span>@{blog.author.username}</span>
+                            )}
+                            {date && (
+                              <>
+                                {blog.author?.username && (
+                                  <span
+                                    aria-hidden
+                                    className="text-default-300"
+                                  >
+                                    ·
+                                  </span>
+                                )}
+                                <time
+                                  dateTime={blog.createdAt}
+                                  className="whitespace-nowrap"
+                                >
+                                  {date}
+                                </time>
+                              </>
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-default-600">
+                      {minutes !== null && (
+                        <span className="whitespace-nowrap">
+                          {minutes} min read
+                        </span>
+                      )}
+
+                      {typeof blog.totalViews === "number" && (
+                        <span className="tabular-nums">
+                          {blog.totalViews.toLocaleString()}{" "}
+                          {blog.totalViews === 1 ? "view" : "views"}
+                        </span>
+                      )}
+
+                      {typeof blog.totalComments === "number" && (
+                        <span className="tabular-nums">
+                          {blog.totalComments.toLocaleString()}{" "}
+                          {blog.totalComments === 1 ? "comment" : "comments"}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </header>
 
                 {blog.coverUrl && (
-                  <div className="mt-6 h-56 overflow-hidden rounded-xl bg-default-100 sm:h-72 lg:h-80">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={blog.coverUrl}
-                      alt=""
-                      className="size-full object-cover"
-                    />
-                  </div>
+                  <figure className="mt-8">
+                    <div className="relative aspect-[16/9] overflow-hidden rounded-[10px] border border-default/60 bg-default-100 sm:aspect-[2/1]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={blog.coverUrl}
+                        alt=""
+                        className="absolute inset-0 size-full object-cover"
+                      />
+                    </div>
+                  </figure>
                 )}
 
-                <div className="prose prose-neutral mt-8 max-w-none dark:prose-invert prose-headings:font-semibold prose-a:text-primary-accessible prose-img:rounded-lg">
+                <div className="tth-article mt-10">
                   {blog.content ? (
                     <div dangerouslySetInnerHTML={{ __html: blog.content }} />
                   ) : (
@@ -977,18 +1025,7 @@ export const PreviewModal = ({
                   )}
                 </div>
 
-                {blog.tags.length > 0 && (
-                  <div className="mt-10 flex flex-wrap gap-2">
-                    {blog.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-md bg-default-100 px-2.5 py-1 text-xs text-default-700"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                <ArticleTags tags={blog.tags} />
               </article>
             </ModalBody>
             <ModalFooter className="border-t border-default-200">

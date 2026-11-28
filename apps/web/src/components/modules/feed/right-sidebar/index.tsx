@@ -1,17 +1,15 @@
-import MiniFooter from "@/components/shared/mini-footer";
 import NewsletterSignup from "@/components/modules/newsletter/newsletter-signup";
 import CategoriesCard from "./categories";
 import { AdSlot } from "@/components/adsense";
 import { FiMail } from "react-icons/fi";
 
 /**
- * The feed's right rail.
+ * The site's right rail.
  *
- * The rail is one column with three different weights: a ranked list to scan,
- * one card that asks for an action, and a quiet set of links. That rhythm is
- * what keeps the rail from reading as three identical boxes. Every block
- * fetches its own data on the server, so a slow category list cannot hold up
- * the signup form.
+ * The rail is one column with two weights: a ranked list to scan, then one card
+ * that asks for an action, with the ad unit last. That rhythm is what keeps the
+ * rail from reading as a stack of identical boxes. Every block fetches its own
+ * data on the server, so a slow category list cannot hold up the signup form.
  */
 const RightSideBar = () => {
   return (
@@ -27,8 +25,6 @@ const RightSideBar = () => {
           description="One email a month with the articles worth your time."
           icon={<FiMail className="size-4" aria-hidden />}
         />
-
-        <MiniFooter />
 
         <div className="tth-rail-ad">
           <AdSlot placement="right-rail" className="mt-0" />

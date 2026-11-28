@@ -5,9 +5,9 @@ import {
   ArticleAuthor,
   ArticleEndMatter,
   ArticleNewsletter,
-  ArticleTags,
   BackToTop,
 } from "@/components/modules/blog/article-end-matter";
+import { ArticleTags } from "@/components/modules/blog/article-tags";
 import BlogComments from "@/components/modules/blog/blog-comments";
 import LockedArticle from "@/components/modules/blog/locked-article";
 import ReadingProgress from "@/components/modules/blog/reading-progress";

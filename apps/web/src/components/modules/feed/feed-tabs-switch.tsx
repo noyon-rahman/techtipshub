@@ -1,41 +1,49 @@
 "use client";
 
-import { useUser } from "@/context/user.provider";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { visibleFeedTabs } from "./feed-tabs";
+import { feedTabs } from "./feed-tabs";
+import { useFeedTab } from "./feed-tab-provider";
 
 /**
  * The three feed lists as one segmented switch.
  *
- * It sits in the header on the feed screens, where the reference's Recent /
- * For you / Following control sits. The phone row below `lg` keeps the same
- * list from the same source, so the two cannot disagree, and a signed-out
- * reader only gets the one list they can open.
+ * It sits in the header on the feed page, where the reference's Recent /
+ * For you / Following control sits. The buttons write to the feed tab context,
+ * so the list below changes in place and the URL stays `/`. The phone row uses
+ * the same context and the same list.
  */
 const FeedTabsSwitch = () => {
-  const { user } = useUser();
-  const pathname = usePathname();
-  const tabs = visibleFeedTabs(Boolean(user));
+  const context = useFeedTab();
+
+  if (!context) return null;
+
+  const { tab, setTab } = context;
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-[10px] border border-default/60 bg-default-100/70 p-1">
-      {tabs.map((tab) => {
-        const active = pathname === tab.href;
+    <div
+      role="tablist"
+      aria-label="Feed"
+      className="inline-flex items-center gap-1 rounded-[10px] border border-default/60 bg-default-100/70 p-1"
+    >
+      {feedTabs.map((item) => {
+        const active = tab === item.id;
 
         return (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            aria-current={active ? "page" : undefined}
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            id={`feed-tab-${item.id}`}
+            aria-selected={active}
+            aria-controls="feed-list"
+            onClick={() => setTab(item.id)}
             className={`rounded-[6px] px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               active
                 ? "bg-content-1 font-semibold text-foreground shadow-sm"
                 : "font-medium text-default-600 hover:text-foreground"
             }`}
           >
-            {tab.label}
-          </Link>
+            {item.label}
+          </button>
         );
       })}
     </div>

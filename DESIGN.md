@@ -30,9 +30,9 @@ should recede; the writing is the only thing allowed to command attention.
 
 ## Palette
 
-Warm neutral base plus **one accent: amber**. Replaced the stock HeroUI blue,
-which read as a default rather than a decision and tinted every border cool
-against the warm prose.
+A white page, a warm neutral chrome, plus **one accent: amber**. Replaced the
+stock HeroUI blue, which read as a default rather than a decision and tinted
+every border cool against the warm prose.
 
 | Token | Hex | Use |
 | --- | --- | --- |
@@ -40,9 +40,13 @@ against the warm prose.
 | Amber, hover | `#E3961F` | Hover and `focus` on primary surfaces |
 | Amber 700 | `#9C600C` | Any amber that is **text or a thin line on paper** (links, labels, numbers) |
 | Ink | `#141315` | Dark background, letterform inside the tile |
-| Paper | `#FCFAF6` | Light background |
+| Paper | `#FFFFFF` | Light background |
 
 Reason each is where it is:
+
+- **White page, warm admin.** The public site sits on white (`#FFFFFF`). The
+  admin shell keeps the earlier warm paper (`#FCFAF6`) through
+  `bg-admin-paper`, so its white cards still read as sheets on a desk.
 
 - **Fill vs text split.** `#F2A93B` on paper is 1.9:1, fine behind dark ink and
   unusable as type. So text and hairline links use amber 700 (4.9:1 on paper,

@@ -110,7 +110,7 @@ const BlogCard = ({
             )}
 
             {category?.name && (
-              <span className="ml-auto hidden shrink-0 rounded-full bg-default-100 px-2 py-0.5 text-[11px] font-medium text-default-600 sm:inline dark:bg-default-50">
+              <span className="ml-auto hidden shrink-0 tth-label text-primary-accessible sm:inline">
                 {category.name}
               </span>
             )}
