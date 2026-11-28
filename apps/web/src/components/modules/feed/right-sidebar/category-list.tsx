@@ -4,11 +4,11 @@ import type { ICategory } from "@/types";
 import Link from "next/link";
 
 /**
- * How many categories the feed shows before it points at the full list.
- * Eight fills the rail's width in about three rows, which is the most a
- * summary card can take before it stops being a summary.
+ * How many categories the rail shows before it points at the full list.
+ * Six ranked rows with their bars fill the rail without pushing the newsletter
+ * out of view, and `/categories` holds the rest.
  */
-export const FEED_CATEGORY_LIMIT = 8;
+export const FEED_CATEGORY_LIMIT = 6;
 
 /**
  * The categories the feed shows: the ones with the most published articles
@@ -34,71 +34,104 @@ export const browseHref = (category: Pick<ICategory, "name">) => {
 };
 
 /**
- * A category and how many articles are in it. The count is the API's, taken
- * from published articles only, so the number a reader sees is the number of
- * articles they can open.
+ * One ranked category: its place, its name, its count and a bar for its share
+ * of the busiest topic. The bar is the count twice, so a reader who cannot see
+ * it still has the number and the link.
  */
 export const CategoryRow = ({
   category,
   active,
+  rank,
+  largest,
 }: {
   category: ICategory;
   active: boolean;
-}) => (
-  <li>
-    <Link
-      href={browseHref(category)}
-      aria-current={active ? "page" : undefined}
-      className={`-mx-2 flex items-baseline gap-3 rounded-[6px] px-2 py-1.5 text-sm transition-colors hover:bg-default-100 ${
-        active
-          ? "bg-default-100 font-medium text-foreground"
-          : "text-default-700"
-      }`}
-    >
-      <span className="min-w-0 truncate">{category.name}</span>
-      <span
-        aria-hidden
-        className="ml-auto shrink-0 border-b border-dotted border-default-300"
-      />
-      <span
-        className="shrink-0 text-xs tabular-nums text-default-600"
-        aria-hidden
+  rank: number;
+  largest: number;
+}) => {
+  const count = category.blogCount ?? 0;
+  const share = largest > 0 ? Math.round((count / largest) * 100) : 0;
+
+  return (
+    <li>
+      <Link
+        href={browseHref(category)}
+        aria-current={active ? "page" : undefined}
+        className={`group -mx-2 block rounded-[6px] px-2 py-2 transition-colors hover:bg-default-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+          active ? "bg-default-100" : ""
+        }`}
       >
-        {category.blogCount > 0 ? category.blogCount : "None"}
-      </span>
-      <span className="sr-only">
-        {category.blogCount > 0
-          ? `${category.blogCount} ${category.blogCount === 1 ? "article" : "articles"}`
-          : "No articles yet"}
-      </span>
-    </Link>
-  </li>
-);
+        <span className="flex items-baseline gap-2.5">
+          <span
+            aria-hidden
+            className="w-3 shrink-0 text-[11px] font-medium tabular-nums text-default-500"
+          >
+            {rank}
+          </span>
+          <span
+            className={`min-w-0 flex-1 truncate text-sm ${
+              active
+                ? "font-semibold text-foreground"
+                : "font-medium text-default-700 group-hover:text-foreground"
+            }`}
+          >
+            {category.name}
+          </span>
+          <span
+            className="shrink-0 text-xs tabular-nums text-default-600"
+            aria-hidden
+          >
+            {count > 0 ? count : "None"}
+          </span>
+        </span>
+
+        {count > 0 && (
+          <span
+            aria-hidden
+            className="ml-[1.375rem] mt-1.5 block h-1 overflow-hidden rounded-full bg-default-100"
+          >
+            <span
+              className="block h-full rounded-full bg-primary/70"
+              style={{ width: `${Math.max(share, 5)}%` }}
+            />
+          </span>
+        )}
+
+        <span className="sr-only">
+          {count > 0
+            ? `${count} ${count === 1 ? "article" : "articles"}`
+            : "No articles yet"}
+        </span>
+      </Link>
+    </li>
+  );
+};
 
 /**
- * The feed's Categories card: a bounded summary, not a tag cloud.
+ * The rail's categories section: a ranked list, not a tag cloud.
  *
- * It shows the busiest categories, each with its article count, and a quiet
- * link to `/categories` for the rest. Capping it keeps one long taxonomy from
- * pushing the newsletter signup and the site links out of the rail.
+ * The heading and the count bars give the rail a shape to scan, and the one
+ * link at the foot points at the full directory. Capping the list keeps the
+ * newsletter from being pushed out of the rail.
  */
 const Categories = ({
   categories,
   activeCategory,
 }: {
   categories: ICategory[];
-  /** The category whose page is open, so the card keeps its place. */
+  /** The category whose page is open, so the row keeps its place. */
   activeCategory?: string;
 }) => {
   const shown = topCategories(categories);
+  const largest = shown.reduce(
+    (max, category) => Math.max(max, category.blogCount ?? 0),
+    0,
+  );
 
   return (
-    <section
-      aria-labelledby="feed-categories-title"
-      className="rounded-[10px] border border-default/60 bg-content-1 p-4"
-    >
+    <section aria-labelledby="feed-categories-title">
       <h2 id="feed-categories-title" className="text-sm font-semibold">
-        Categories
+        Top categories
       </h2>
 
       {shown.length === 0 ? (
@@ -107,18 +140,20 @@ const Categories = ({
         </p>
       ) : (
         <>
-          <ul className="mt-3 space-y-0.5">
-            {shown.map((category) => (
+          <ul className="mt-2">
+            {shown.map((category, index) => (
               <CategoryRow
                 key={category._id}
                 category={category}
                 active={activeCategory === category.name}
+                rank={index + 1}
+                largest={largest}
               />
             ))}
           </ul>
           <Link
             href={categoriesPath}
-            className="mt-3 inline-block rounded text-[0.8125rem] font-medium text-primary-accessible underline-offset-4 hover:underline"
+            className="mt-2 inline-block rounded text-xs font-medium text-primary-accessible underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             All categories
           </Link>

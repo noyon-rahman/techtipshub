@@ -51,7 +51,7 @@ Conventions: [`Rules.md`](./Rules.md).
   only and get no create row. Admins manage categories on their own screen.
 - Reading: feed, following feed, search, category pages, article page with
   gated body, votes, comments, follow, view counting, related reading. The feed
-  card shows the top eight by blog count and links to `/categories`, which is
+  card shows the top six by blog count and links to `/categories`, which is
   the mobile entry point for the whole list.
 - Feed tabs: one list in `components/modules/feed/feed-tabs.ts`, read by the
   centred switch in the header on the three feed lists and by the phone row
@@ -440,7 +440,11 @@ the only history section here.
   (Feed, Categories, Community, then More: About, Contact) with the current
   row's neutral pill, the member block, Support and help, copyright and theme
   at its foot; the left rail ad was removed. The rail newsletter title now uses
-  interface type (14px semibold) rather than the display face.
+  interface type (14px semibold) rather than the display face. The right rail
+  became `w-80` and reads as three weights: a ranked Top categories list with
+  count bars and a link to `/categories`, a featured newsletter card with a
+  mail tile, then a plain More section behind a hairline. The category cap
+  dropped from eight to six so the newsletter stays in view.
 
 - 2026-11-28: The feed took the screenshot's reading composition. The column is
   one bordered surface with a heading row and hairline-separated article rows.

@@ -16,40 +16,39 @@ const legalLinks = [
   { label: "Cookies", href: "/cookie" },
 ];
 
+/**
+ * The rail's last section: the pages that do not earn their own row in the
+ * index, then the legal line. It is a plain section behind a hairline, not a
+ * third card, so the rail keeps its rhythm.
+ */
 const MiniFooter = () => {
   return (
-    <div className="w-full space-y-5 rounded-[10px] border border-default/60 bg-content-1 p-4">
-      <div className="space-y-3">
-        <h3 className="text-sm font-semibold">Links</h3>
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-default-600">
-          {links.map((link) => (
-            <li key={link.href}>
-              <Link
-                className="hover:text-foreground hover:underline"
-                href={link.href}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <div className="w-full space-y-3 border-t border-default/60 pt-5">
+      <h2 className="text-sm font-semibold">More</h2>
 
-      <div className="space-y-3">
-        <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-default/50 pt-4 text-xs text-default-600">
-          {legalLinks.map((link) => (
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-default-600">
+        {links.map((link) => (
+          <li key={link.href}>
             <Link
-              key={link.href}
-              className="hover:text-foreground hover:underline"
+              className="rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               href={link.href}
             >
               {link.label}
             </Link>
-          ))}
-        </div>
-        <p className="text-xs text-default-600">
-          &copy; {new Date().getFullYear()} TechTipsHub. All rights reserved.
-        </p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-default-500">
+        {legalLinks.map((link) => (
+          <Link
+            key={link.href}
+            className="rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            href={link.href}
+          >
+            {link.label}
+          </Link>
+        ))}
       </div>
     </div>
   );

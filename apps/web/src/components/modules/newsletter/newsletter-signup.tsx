@@ -29,6 +29,8 @@ interface IProps {
    * site's display face.
    */
   titleClassName?: string;
+  /** A glyph for the heading row, when the card sits in a rail. */
+  icon?: React.ReactNode;
 }
 
 const fieldClass =
@@ -54,6 +56,7 @@ const NewsletterSignup = ({
   description,
   className = "",
   titleClassName,
+  icon,
 }: IProps) => {
   const methods = useForm({
     resolver: zodResolver(newsletterSignupSchema),
@@ -92,15 +95,22 @@ const NewsletterSignup = ({
   return (
     <div className={className}>
       {title && (
-        <h2
-          id={`${id}-heading`}
-          className={
-            titleClassName ??
-            "font-[family-name:var(--type-editorial)] text-lg font-semibold leading-tight tracking-[-0.01em]"
-          }
-        >
-          {title}
-        </h2>
+        <div className="flex items-center gap-2.5">
+          {icon && (
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-[6px] bg-primary/12 text-primary-accessible">
+              {icon}
+            </span>
+          )}
+          <h2
+            id={`${id}-heading`}
+            className={
+              titleClassName ??
+              "font-[family-name:var(--type-editorial)] text-lg font-semibold leading-tight tracking-[-0.01em]"
+            }
+          >
+            {title}
+          </h2>
+        </div>
       )}
       {description && (
         <p className="mt-1.5 text-sm leading-relaxed text-default-600">
