@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_shell/articles")({
   validateSearch: articlesSearch,
   loaderDeps: ({ search }) => search,
   loader: ({ context: { queryClient }, deps }) =>
-    queryClient.ensureQueryData(adminBlogsOptions(deps)),
+    void queryClient.prefetchQuery(adminBlogsOptions(deps)),
   component: ArticlesPage,
 });
 

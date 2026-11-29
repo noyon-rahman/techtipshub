@@ -31,7 +31,7 @@ import User from "../modules/user/user.model";
  * panel's session is never the site's session and the other way round. A token
  * in the `Authorization` header still wins, because the site's server sends one.
  */
-const readAccessToken = (c: Context<TAppBindings>) => {
+export const readAccessToken = (c: Context<TAppBindings>) => {
   const bearer = c.req.header("authorization")?.split(" ")[1];
   if (bearer) return bearer;
 

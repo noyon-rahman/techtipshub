@@ -3,6 +3,7 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import config from "../config";
 import type { TAppBindings } from "../interface/bindings";
 import User from "../modules/user/user.model";
+import { readAccessToken } from "./auth";
 
 /**
  * Attaches the decoded user to the context when a valid access token is sent,
@@ -14,7 +15,8 @@ import User from "../modules/user/user.model";
  * Never use it where a user is required - use the `auth()` middleware for that.
  */
 const optionalAuth: MiddlewareHandler<TAppBindings> = async (c, next) => {
-  const token = c.req.header("authorization")?.split(" ")[1];
+  // Cookie too, so the admin panel's browser calls are recognised.
+  const token = readAccessToken(c);
   if (!token) {
     return next();
   }
@@ -28,7 +30,13 @@ const optionalAuth: MiddlewareHandler<TAppBindings> = async (c, next) => {
     const user = await User.findOne({ email: decoded.email }).select(
       "+isDeleted",
     );
-    if (!user || user.isDeleted || user.status === "Blocked") {
+    if (
+      !user ||
+      user.isDeleted ||
+      user.status === "Blocked" ||
+      // A token from a session that was signed out is a guest's.
+      (decoded.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)
+    ) {
       return next();
     }
 

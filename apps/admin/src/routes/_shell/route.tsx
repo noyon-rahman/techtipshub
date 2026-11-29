@@ -9,7 +9,7 @@ import AdminTopbar from "@/components/shell/topbar";
 import { AdminShellProvider } from "@/components/shell/admin-shell";
 import { AdminRailFrame } from "@/components/shell/admin-rail-frame";
 import UserProvider from "@/context/user.provider";
-import { isAdmin, readSession } from "@/lib/session";
+import { isAdmin, sessionQueryOptions } from "@/lib/session";
 
 /**
  * The gate.
@@ -24,8 +24,8 @@ import { isAdmin, readSession } from "@/lib/session";
  * happens to hold a valid session.
  */
 export const Route = createFileRoute("/_shell")({
-  beforeLoad: async ({ location }) => {
-    const user = await readSession();
+  beforeLoad: async ({ context: { queryClient }, location }) => {
+    const user = await queryClient.fetchQuery(sessionQueryOptions());
 
     if (!user) {
       throw redirect({

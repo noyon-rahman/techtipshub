@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_shell/comments")({
   validateSearch: commentsSearch,
   loaderDeps: ({ search }) => search,
   loader: ({ context: { queryClient }, deps }) =>
-    queryClient.ensureQueryData(adminCommentsOptions(deps)),
+    void queryClient.prefetchQuery(adminCommentsOptions(deps)),
   component: CommentsPage,
 });
 

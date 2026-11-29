@@ -1,3 +1,4 @@
+import { queryOptions } from "@tanstack/react-query";
 import { USER_ROLES, type IUser } from "@techtipshub/shared";
 import { request } from "./api";
 
@@ -17,6 +18,17 @@ export const readSession = async (): Promise<IUser | null> => {
 
   return data.signedIn && data.user ? data.user : null;
 };
+
+// Cached so the shell gate doesn't hit the API on every navigation. A 401
+// anywhere clears it (router.tsx); signing out clears the whole cache.
+export const sessionKey = ["session"] as const;
+
+export const sessionQueryOptions = () =>
+  queryOptions({
+    queryKey: sessionKey,
+    queryFn: readSession,
+    staleTime: 5 * 60_000,
+  });
 
 export const signIn = async (email: string, password: string) => {
   await request({

@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_shell/messages")({
     status,
   }),
   loader: ({ context: { queryClient }, deps }) =>
-    queryClient.ensureQueryData(adminMessagesOptions(deps)),
+    void queryClient.prefetchQuery(adminMessagesOptions(deps)),
   component: MessagesPage,
 });
 

@@ -13,7 +13,7 @@ const greetingForHour = (hour: number) => {
 
 export const Route = createFileRoute("/_shell/dashboard")({
   loader: ({ context: { queryClient } }) =>
-    queryClient.ensureQueryData(adminOverviewOptions()),
+    void queryClient.prefetchQuery(adminOverviewOptions()),
   component: DashboardPage,
 });
 

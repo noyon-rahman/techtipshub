@@ -10,7 +10,15 @@ import { FiEye, FiEyeOff } from "react-icons/fi";
 import { LogoMark } from "@/components/logo";
 import { ApiError } from "@/lib/api";
 import { loginSearchSchema } from "@/lib/search";
-import { forgetPassword, isAdmin, readSession, signIn, signOut } from "@/lib/session";
+import {
+  forgetPassword,
+  isAdmin,
+  readSession,
+  sessionKey,
+  signIn,
+  signOut,
+} from "@/lib/session";
+import { queryClient } from "@/providers/app-providers";
 
 export const Route = createFileRoute("/login")({
   validateSearch: loginSearchSchema,
@@ -77,6 +85,7 @@ function LoginPage() {
         return;
       }
 
+      queryClient.setQueryData(sessionKey, user);
       await navigate({
         to: isAllowedRedirect(search.redirect) ? search.redirect : "/dashboard",
       });

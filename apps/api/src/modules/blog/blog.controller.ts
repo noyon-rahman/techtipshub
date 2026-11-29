@@ -81,8 +81,8 @@ const getLoggedInUserBlogs = async (c: Context<TAppBindings>) => {
 };
 
 // get a single blog by slug.
-// Returns the whole article to guests as well; the website decides how much of
-// it to show. A signed-in reader also has their view counted.
+// A guest gets a preview of a members-only article (`sendResponse` cuts it). A
+// signed-in reader gets the whole article and has their view counted.
 const getSingleBlog = async (c: Context<TAppBindings, string>) => {
   const slug = c.req.param("slug")!;
   const result = await blogService.getSingleBlog(c.get("user"), slug);
