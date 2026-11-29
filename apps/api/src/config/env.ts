@@ -66,6 +66,7 @@ const envSchema = z
     PORT: port("PORT"),
     API_BASE_URL: url("API_BASE_URL"),
     CLIENT_BASE_URL: url("CLIENT_BASE_URL"),
+    ADMIN_BASE_URL: url("ADMIN_BASE_URL"),
     DATABASE_URL: required("DATABASE_URL"),
     /**
      * Whether `x-forwarded-for` may be believed when identifying a client.
