@@ -46,6 +46,8 @@ export const registerPdfFonts = (Font: typeof TFont) => {
         fontWeight: 600,
         fontStyle: "italic",
       },
+      // The wordmark on the cover and back page, as in `public/brand`.
+      { src: font("fraunces@latest/latin-700-normal"), fontWeight: 700 },
     ],
   });
 
@@ -63,17 +65,31 @@ export const registerPdfFonts = (Font: typeof TFont) => {
     ],
   });
 
-  // Bangla has no italic; the upright face stands in so emphasis resolves.
-  const bengali = font("noto-sans-bengali@latest/bengali-400-normal");
-  const bengaliBold = font("noto-sans-bengali@latest/bengali-600-normal");
+  // Bangla. Chosen by rendering conjuncts (স্ত, ন্ট, ষ্ট্র, ক্ষ) through
+  // react-pdf's own shaper: Noto Sans Bengali comes out broken there, and Tiro
+  // Bangla never finishes; Hind Siliguri and Noto Serif Bengali shape
+  // correctly. Neither has an italic, so the upright face stands in.
+  const bnText = font("hind-siliguri@latest/bengali-400-normal");
+  const bnTextBold = font("hind-siliguri@latest/bengali-600-normal");
+  const bnTextHeavy = font("hind-siliguri@latest/bengali-700-normal");
   Font.register({
-    family: "Noto Sans Bengali",
+    family: "Hind Siliguri",
     fonts: [
-      { src: bengali, fontWeight: 400 },
-      { src: bengali, fontWeight: 400, fontStyle: "italic" },
-      { src: bengaliBold, fontWeight: 600 },
-      { src: bengaliBold, fontWeight: 600, fontStyle: "italic" },
-      { src: bengaliBold, fontWeight: 700 },
+      { src: bnText, fontWeight: 400 },
+      { src: bnText, fontWeight: 400, fontStyle: "italic" },
+      { src: bnTextBold, fontWeight: 600 },
+      { src: bnTextBold, fontWeight: 600, fontStyle: "italic" },
+      { src: bnTextHeavy, fontWeight: 700 },
+      { src: bnTextHeavy, fontWeight: 700, fontStyle: "italic" },
+    ],
+  });
+
+  const bnDisplay = font("noto-serif-bengali@latest/bengali-600-normal");
+  Font.register({
+    family: "Noto Serif Bengali",
+    fonts: [
+      { src: bnDisplay, fontWeight: 600 },
+      { src: bnDisplay, fontWeight: 600, fontStyle: "italic" },
     ],
   });
 
