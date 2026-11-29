@@ -1,3 +1,5 @@
+import AuthFooter from "@/components/shared/auth-footer";
+import { ThemeSwitch } from "@/components/ui/theme-switch";
 import Link from "next/link";
 import { Logo } from "@/components/shared/logo";
 
@@ -9,8 +11,8 @@ import { Logo } from "@/components/shared/logo";
  * the feed, and there is no footer here.
  */
 const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <>
-    <header className="border-b border-default/60 bg-content-1">
+  <div className="flex min-h-screen flex-col">
+    <header className="sticky top-0 z-10 border-b border-default/60 bg-content-1">
       <div className="mx-auto flex h-16 w-full max-w-page items-center px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -19,10 +21,12 @@ const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
         >
           <Logo size="md" wordClass="text-[1.0625rem] sm:text-lg" />
         </Link>
+        <ThemeSwitch className="ml-auto flex size-9 items-center justify-center rounded-[6px] hover:bg-default-100" />
       </div>
     </header>
-    {children}
-  </>
+    <div className="flex-1">{children}</div>
+    <AuthFooter />
+  </div>
 );
 
 export default AuthLayout;

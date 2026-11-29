@@ -31,9 +31,15 @@ const coverImageUrl = z
 const create = z
   .object({
     title: z.string({ error: "Title must be a string" }),
-    contentType: z.enum([...BlogContentType] as [string, ...string[]], {
-      error: "Content Type must be a string",
-    }),
+    contentType: z
+      .enum([...BlogContentType] as [string, ...string[]], {
+        error: "Content Type must be a string",
+      })
+      .default("html"),
+    description: z
+      .string({ error: "Description must be a string" })
+      .max(300, "Description must be at most 300 characters")
+      .optional(),
     content: z.string({ error: "Content must be a string" }),
     coverImage: coverImageUrl,
     // A live category's id. A member who needs one makes it from the composer
@@ -62,6 +68,10 @@ const update = z
       .enum([...BlogContentType] as [string, ...string[]], {
         error: "Content Type must be a string",
       })
+      .optional(),
+    description: z
+      .string({ error: "Description must be a string" })
+      .max(300, "Description must be at most 300 characters")
       .optional(),
     content: z.string({ error: "Content must be a string" }).optional(),
     coverImage: coverImageUrl.optional(),
@@ -102,6 +112,10 @@ const updateByAdmin = z
       .enum([...BlogContentType] as [string, ...string[]], {
         error: "Content Type must be a string",
       })
+      .optional(),
+    description: z
+      .string({ error: "Description must be a string" })
+      .max(300, "Description must be at most 300 characters")
       .optional(),
     content: z.string({ error: "Content must be a string" }).optional(),
     coverImage: coverImageUrl.optional(),

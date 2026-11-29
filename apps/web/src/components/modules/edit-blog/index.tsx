@@ -41,19 +41,12 @@ import {
 import { useCoverAsset } from "../write-blog/use-cover-asset";
 import { useUnsavedChangesGuard } from "../write-blog/use-unsaved-changes-guard";
 
-/**
- * What the server says a blog currently is.
- *
- * The summary is not stored by the API (the Blog model has no field for it),
- * so an edit starts with none and the field is kept out of the comparison:
- * adding one never makes the form look dirty, and never gets saved.
- */
 const initialValues = (blog: IBlog): BlogFormData => ({
   title: blog.title ?? "",
   content: blog.content ?? "",
   category: blog.category?._id ?? "",
   tags: blog.tags ?? [],
-  description: "",
+  description: blog.description ?? "",
   // A row written before access was a choice has no value and was members only.
   access: blog.access === "public" ? "public" : "members",
 });
@@ -74,6 +67,7 @@ const editableFingerprint = (values: BlogFormData) =>
     content: values.content,
     category: values.category,
     tags: values.tags,
+    description: values.description ?? "",
     access: values.access,
   });
 
@@ -590,6 +584,9 @@ const EditBlog = ({ blog }: { blog: IBlog }) => {
         onTitleChange={(value) => update("title", value)}
         titleError={errors.title}
         onTitleEnter={() => editor?.chain().focus("start").run()}
+        descriptionId="editor-description"
+        description={values.description}
+        onDescriptionChange={(value) => update("description", value)}
         coverLabel={displayedCover ? "Cover image" : undefined}
         cover={
           <CoverUpload

@@ -179,10 +179,6 @@ export const validateUploadSize = (values: BlogFormData): string | null => {
 /**
  * The `data` object `POST /blogs` and `PUT /blogs/:id` accept, as JSON.
  *
- * The schema is `.strict()` and the Post model has no `description` field, so
- * any extra key fails validation with a 400. The composer's description stays
- * a local draft field rather than a stored column.
- *
  * `coverImage` is the Cloudinary URL from the signed upload, and it may be left
  * out: on an update that means "keep the one stored now".
  */
@@ -197,6 +193,7 @@ export const buildBlogJson = (
   tags: values.tags,
   contentType: "html",
   access: values.access,
+  ...(values.description?.trim() ? { description: values.description.trim() } : {}),
   ...(coverImageUrl ? { coverImage: coverImageUrl } : {}),
   ...extra,
 });

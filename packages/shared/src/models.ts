@@ -82,6 +82,8 @@ export interface IBlog {
   _id: string;
   author: IUser;
   title: string;
+  /** Short plain-text summary for SEO meta description and feed cards. */
+  description?: string;
   slug: string;
   contentType: TContentType;
   content: string;

@@ -42,7 +42,10 @@ export const Navbar = () => {
   const { user } = useUser();
   const [menuOpen, setMenuOpen] = useState(false);
   const showFeedTabs = pathname === "/";
-  const showFeedActions = pathname === "/" || pathname === "/search";
+  const showFeedActions =
+    pathname === "/" ||
+    pathname === "/search" ||
+    Boolean(pathname?.startsWith("/categories"));
 
   // A drawer left open must not survive a navigation it did not trigger: a
   // back gesture or a link inside the page would otherwise return the reader

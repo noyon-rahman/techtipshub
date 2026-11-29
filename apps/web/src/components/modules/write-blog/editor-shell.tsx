@@ -228,6 +228,10 @@ interface IWritingPaneProps {
   /** Hint under the title, above the toolbar. */
   titleHint?: string;
 
+  descriptionId?: string;
+  description?: string;
+  onDescriptionChange?: (value: string) => void;
+
   cover: ReactNode;
   /** Shown directly under the cover (e.g. "removing a cover is not supported"). */
   coverNote?: ReactNode;
@@ -263,6 +267,9 @@ export const WritingPane = ({
   titleError,
   onTitleFocus,
   titleHint,
+  descriptionId,
+  description,
+  onDescriptionChange,
   cover,
   coverNote,
   coverError,
@@ -321,6 +328,34 @@ export const WritingPane = ({
         </span>
       </div>
     </div>
+
+    {onDescriptionChange && (
+      <div className="mt-4">
+        <label htmlFor={descriptionId} className="sr-only">
+          Description
+        </label>
+        <AutoGrowTextarea
+          id={descriptionId}
+          value={description ?? ""}
+          onChange={onDescriptionChange}
+          maxLength={300}
+          placeholder="Short description for search engines and feed cards (optional)"
+          className="w-full bg-transparent font-sans text-base leading-relaxed text-default-700 placeholder:text-default-400 focus-visible:outline-none dark:text-default-600"
+        />
+        <div className="mt-1 flex justify-end">
+          <span
+            aria-hidden
+            className={`text-xs tabular-nums ${
+              (description?.length ?? 0) > 260
+                ? "text-warning-600 dark:text-warning"
+                : "text-default-400"
+            }`}
+          >
+            {description?.length ?? 0}/300
+          </span>
+        </div>
+      </div>
+    )}
 
     {toolbar && (
       <div className={`${MEASURE} mt-5 border-y border-default-200 py-1`}>

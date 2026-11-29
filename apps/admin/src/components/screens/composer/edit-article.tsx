@@ -45,7 +45,7 @@ const initialValues = (blog: IBlog): BlogFormData => ({
   content: blog.content ?? "",
   category: blog.category?._id ?? "",
   tags: blog.tags ?? [],
-  description: "",
+  description: blog.description ?? "",
   // A row written before access was a choice has no value and was members only.
   access: blog.access === "public" ? "public" : "members",
 });
@@ -57,6 +57,7 @@ const editableFingerprint = (values: BlogFormData) =>
     content: values.content,
     category: values.category,
     tags: values.tags,
+    description: values.description ?? "",
     access: values.access,
   });
 
@@ -522,6 +523,9 @@ const EditArticleScreen = ({ blog }: { blog: IBlog }) => {
         onTitleChange={(value) => update("title", value)}
         titleError={errors.title}
         onTitleEnter={() => editor?.chain().focus("start").run()}
+        descriptionId="edit-description"
+        description={values.description}
+        onDescriptionChange={(value) => update("description", value)}
         coverLabel={displayedCover ? "Cover image" : undefined}
         cover={
           <CoverUpload

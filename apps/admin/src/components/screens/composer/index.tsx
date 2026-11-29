@@ -557,6 +557,9 @@ const AdminComposer = () => {
         onTitleChange={(value) => update("title", value)}
         titleError={errors.title}
         onTitleEnter={() => editor?.chain().focus("start").run()}
+        descriptionId="admin-description"
+        description={values.description}
+        onDescriptionChange={(value) => update("description", value)}
         coverLabel={coverFile ? "Cover image" : undefined}
         cover={
           <CoverUpload

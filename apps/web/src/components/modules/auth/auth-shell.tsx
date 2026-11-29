@@ -14,6 +14,8 @@ interface IProps {
   footer?: ReactNode;
   /** The points listed beside the form on wide screens. */
   points?: { title: string; description: string }[];
+  /** Heading above the value points panel. Defaults to "What you get". */
+  panelTitle?: string;
 }
 
 /**
@@ -35,9 +37,10 @@ const AuthShell = ({
   children,
   footer,
   points = [],
+  panelTitle = "What you get",
 }: IProps) => {
   return (
-    <main className="border-b border-default/60">
+    <main>
       <Container>
         <div className="grid gap-12 py-10 sm:py-14 lg:grid-cols-[minmax(0,26rem)_minmax(0,22rem)] lg:justify-center lg:gap-16 lg:py-20 xl:gap-20">
           {/* Form column */}
@@ -58,7 +61,7 @@ const AuthShell = ({
               {description}
             </p>
 
-            <div className="mt-9">{children}</div>
+            <div className="mt-8 border-t border-default/40 pt-7">{children}</div>
 
             {footer && (
               <div className="mt-7 text-sm text-default-600">{footer}</div>
@@ -69,7 +72,7 @@ const AuthShell = ({
           {points.length > 0 && (
             <aside className="lg:border-l lg:border-default/60 lg:pl-14 xl:pl-20">
               <div className="lg:sticky lg:top-[calc(var(--header-height)+4rem)]">
-                <h2 className="tth-label">What you get</h2>
+                <h2 className="tth-label text-primary-accessible">{panelTitle}</h2>
                 <ul className="mt-5 space-y-5">
                   {points.map((point) => (
                     <li key={point.title} className="flex gap-3">
@@ -88,7 +91,7 @@ const AuthShell = ({
                 </ul>
 
                 <p className="mt-8 border-t border-default/60 pt-5 text-sm leading-relaxed text-default-600">
-                  Questions before you join? Read the{" "}
+                  Questions? Read the{" "}
                   <Link
                     href="/community-guidelines"
                     className="font-medium text-primary-accessible underline-offset-4 hover:underline"

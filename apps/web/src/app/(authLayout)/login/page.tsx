@@ -63,6 +63,7 @@ const LoginPage = async ({
       title="Welcome back"
       description="Sign in to pick up where you left off - your feed, your drafts and the discussion."
       points={points}
+      panelTitle="In your account"
       footer={
         <p>
           Don&apos;t have an account?{" "}

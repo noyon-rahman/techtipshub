@@ -139,7 +139,7 @@ export default async function CategoriesPage() {
   const filled = shown.filter((category) => (category.blogCount ?? 0) > 0).length;
 
   return (
-    <div>
+    <div className="pt-5">
       <header className="border-b border-default/60 pb-5">
         <h1 className="font-display text-3xl font-semibold tracking-tight">
           Categories

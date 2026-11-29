@@ -66,7 +66,7 @@ const BookmarksList = ({ initialBlogs, total }: IProps) => {
   }, [inView, hasMore, loading]);
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div className="mx-auto w-full max-w-2xl pt-5">
       <div className="overflow-hidden rounded-[10px] border border-default/60 bg-content-1 dark:bg-background">
         <header className="border-b border-default/60 px-4 py-4 sm:px-5">
           <h1 className="font-display text-2xl font-semibold leading-[1.15] tracking-[-0.01em]">

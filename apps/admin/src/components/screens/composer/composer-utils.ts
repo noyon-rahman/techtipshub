@@ -179,10 +179,6 @@ export const validateUploadSize = (values: BlogFormData): string | null => {
  * The `data` object `POST /admin/blogs` and `PUT /admin/blogs/:id` accept, as
  * JSON.
  *
- * The schema is `.strict()` and the Post model has no `description` field, so
- * any extra key fails validation with a 400. The composer's description stays
- * a local draft field rather than a stored column.
- *
  * `coverImage` is the stored URL, and it may be left out: on an update that
  * means "keep the one stored now", and on an admin write the cover travels in
  * its own `image` part instead.
@@ -198,6 +194,7 @@ export const buildBlogJson = (
   tags: values.tags,
   contentType: "html",
   access: values.access,
+  ...(values.description?.trim() ? { description: values.description.trim() } : {}),
   ...(coverImageUrl ? { coverImage: coverImageUrl } : {}),
   ...extra,
 });
@@ -234,12 +231,7 @@ export const buildUpdateJson = (
   extra?: Record<string, unknown>,
 ) => buildBlogJson(values, coverImageUrl, extra);
 
-/**
- * Builds the multipart body for `PUT /admin/blogs/:id`.
- *
- * Only the fields the update schema accepts: it is `.strict()`, so any other
- * key (an `id`, a `description`) fails the whole request with a 400.
- */
+/** Builds the multipart body for `PUT /admin/blogs/:id`. */
 export const buildUpdatePayload = (
   values: BlogFormData,
   coverImage: File | null,

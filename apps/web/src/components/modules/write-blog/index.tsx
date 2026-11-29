@@ -696,6 +696,9 @@ const WriteBlog = () => {
         onTitleChange={(value) => update("title", value)}
         titleError={errors.title}
         onTitleEnter={() => editor?.chain().focus("start").run()}
+        descriptionId="composer-description"
+        description={values.description}
+        onDescriptionChange={(value) => update("description", value)}
         coverLabel={addedCover ? "Cover image" : undefined}
         cover={
           <CoverUpload

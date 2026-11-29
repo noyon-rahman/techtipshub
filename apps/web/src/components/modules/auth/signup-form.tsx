@@ -126,8 +126,10 @@ const SignUpForm = () => {
               />
             </div>
 
+            <div className="border-t border-default/40 sm:col-span-2" aria-hidden />
+
             <div>
-              <label className={label}>Gender</label>
+              <label className={label}>Gender <span className="font-normal text-default-400">(optional)</span></label>
               <THSelect
                 radius="lg"
                 size="md"
@@ -140,7 +142,7 @@ const SignUpForm = () => {
             </div>
 
             <div>
-              <label className={label}>Date of birth</label>
+              <label className={label}>Date of birth <span className="font-normal text-default-400">(optional)</span></label>
               <THDatePicker
                 variant="bordered"
                 radius="lg"
