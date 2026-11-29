@@ -1,11 +1,31 @@
 import httpStatus from "http-status";
+import type { Context } from "hono";
 import type { MiddlewareHandler } from "hono";
+import { getCookie } from "hono/cookie";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import config from "../config";
 import { AppError } from "../errors";
 import type { TAppBindings } from "../interface/bindings";
+import { ACCESS_TOKEN_COOKIE } from "../modules/auth/session-cookies";
 import { TUserRole } from "../modules/user/user.interface";
 import User from "../modules/user/user.model";
+
+/**
+ * The caller's access token, from the header or from the session cookie.
+ *
+ * The header is how the site's server calls this API: it reads the cookie and
+ * attaches the bearer itself. A browser client with no server of its own
+ * cannot do that, because the token is httpOnly and it has no way to read it.
+ * So the same token is accepted from the cookie the API set, which is the one
+ * credential that client already holds.
+ *
+ * This does not open the API to another site. The cookie is `SameSite=Lax`, so
+ * it is not sent on a cross-site POST, PUT, PATCH or DELETE, and CORS decides
+ * which origins may read any answer at all.
+ */
+const readAccessToken = (c: Context<TAppBindings>) =>
+  c.req.header("authorization")?.split(" ")[1] ??
+  getCookie(c, ACCESS_TOKEN_COOKIE);
 
 /**
  * Require a valid access token, optionally with one of `requiredRoles`.
@@ -18,7 +38,7 @@ const auth = (
   ...requiredRoles: TUserRole[]
 ): MiddlewareHandler<TAppBindings> => {
   return async (c, next) => {
-    const token = c.req.header("authorization")?.split(" ")[1];
+    const token = readAccessToken(c);
     if (!token) {
       throw new AppError(httpStatus.UNAUTHORIZED, "Unauthorized Access");
     }

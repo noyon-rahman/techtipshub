@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@techtipshub/theme/tokens.css";
+
+@config "../../tailwind.config.cjs";
+
+/*
+ * HeroUI's theme plugin, through the shim that gives it a default export.
+ * The theme itself is read from `tailwind.config.cjs`, which builds it from
+ * `@techtipshub/theme`, so the palette has one owner.
+ */
+@plugin "@techtipshub/theme/heroui-plugin";

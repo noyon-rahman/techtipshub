@@ -11,10 +11,12 @@ A pnpm workspace driven by Turbo, two deployable apps and two shared packages.
 ```
 techtipshub/
 +- apps/web     Next.js 16 (App Router, React 19)   @techtipshub/web
++- apps/admin   React 19 + Vite, TanStack Router    @techtipshub/admin
 +- apps/api     Hono on Node, Mongoose on MongoDB   @techtipshub/api
 +- packages/shared            enums, wire shapes, envelope guards
++- packages/theme             palette, tokens, HeroUI theme
 +- packages/eslint-config     base / node / next flat configs
-+- packages/typescript-config base / node / next tsconfig presets
++- packages/typescript-config base / node / next / vite tsconfig presets
 ```
 
 The two apps are deployed separately. The web app never talks to MongoDB; the
@@ -47,8 +49,10 @@ Three ways a browser request reaches data:
    The list is a deliberate deny-by-default: adding a route to the API does not
    make it reachable from the browser.
 
-Admin browser calls take the same shape under `app/api/admin/[...path]/route.ts`,
-guarded by `proxy.ts` for the Admin role.
+Admin browser calls do not go through this app at all. `apps/admin` is its own
+deployment with no server, so the browser calls the API directly with the
+session cookie and the API's `auth()` accepts the access token from that cookie
+as well as from the `Authorization` header. See "Sessions" below.
 
 A mutation that mutates state through the browser proxy also passes a
 same-origin check (`origin` host must equal `host`), so another site cannot
@@ -70,6 +74,13 @@ There is no auth library. The API is the only authority on who is signed in.
   addresses, sends crawlers to the article preview variant, renews cookies,
   and refuses `/admin` and `/api/admin` for a non-admin. Pages and server
   actions check the session again before acting.
+- `apps/api/src/middlewares/auth.ts` reads the access token from the
+  `Authorization` header or, failing that, from the `tth_access_token` cookie.
+  The header is how the web app's server calls the API. The cookie is how
+  `apps/admin` calls it: that app has no server, and the token is httpOnly, so
+  it has no other way to present one. `SameSite=Lax` is what keeps another
+  site from using that cookie, and CORS decides which origins may read the
+  answer.
 - The API's `auth(...roles)` middleware re-reads the account on every call and
   refuses a deleted account, a blocked account, a token issued before the
   last password change, and a token whose `tokenVersion` is stale. Bumping
@@ -281,9 +292,11 @@ that is text or a hairline. Reasons for each choice are in `DESIGN.md`.
 
 ## Environments
 
-- **Local:** `pnpm dev` starts both apps through Turbo. The API needs
+- **Local:** `pnpm dev` starts all three apps through Turbo. The API needs
   `.env.development` (`apps/api/.env.example` lists every key), the web app needs
-  `BASE_API`/`NEXT_PUBLIC_BASE_API` pointing at it.
+  `BASE_API`/`NEXT_PUBLIC_BASE_API` pointing at it, and `apps/admin` needs
+  `VITE_API_URL`/`VITE_SITE_URL` (`apps/admin/.env.example`). The admin app runs
+  on port 3001.
 - **Production:** both apps on Vercel, `apps/api/src/config/env.ts` validated at
   boot. The API's CORS list is fixed in `app/app.ts`, so a new origin is a code
   change, not a dashboard setting.

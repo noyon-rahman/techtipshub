@@ -1,0 +1,167 @@
+/*
+ * Shared design tokens for every TechTipsHub app.
+ *
+ * Imported by each app's `globals.css` after `@import "tailwindcss"`. The
+ * palette itself lives in `tailwind.js`; this file only exposes the pieces
+ * HeroUI's JS plugin does not emit for Tailwind v4, plus the three rules
+ * `DESIGN.md` makes mandatory.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The admin shell keeps the site's earlier warm paper while the public site
+ * sits on white. In dark mode the token is overridden so the admin frame keeps
+ * the charcoal it had before the public page moved.
+ */
+@theme {
+  --color-admin-paper: #fcfaf6;
+}
+
+.dark {
+  --color-admin-paper: #141315;
+}
+
+/*
+ * HeroUI stores every `--heroui-*` colour as raw HSL channels, e.g.
+ * `--heroui-default-200: 240 5.26% 26.08%`, because its own classes consume
+ * them as `hsl(var(--heroui-default-200))`. They must be wrapped the same way
+ * here: mapping one into `@theme` bare makes Tailwind emit
+ * `border-color: var(--color-default-200)`, which resolves to the invalid
+ * colour `240 5.26% 26.08%`. The declaration is then dropped and the border
+ * falls back to `currentColor`, producing the washed-out border that shows up
+ * in both themes.
+ */
+@theme {
+  --color-default-50: hsl(var(--heroui-default-50));
+  --color-default-100: hsl(var(--heroui-default-100));
+  --color-default-200: hsl(var(--heroui-default-200));
+  --color-default-300: hsl(var(--heroui-default-300));
+  --color-default-400: hsl(var(--heroui-default-400));
+  --color-default-500: hsl(var(--heroui-default-500));
+  --color-default-600: hsl(var(--heroui-default-600));
+  --color-default-700: hsl(var(--heroui-default-700));
+  --color-default-800: hsl(var(--heroui-default-800));
+  --color-default-900: hsl(var(--heroui-default-900));
+  --color-default: hsl(var(--heroui-default));
+
+  --color-background: hsl(var(--heroui-background));
+  --color-foreground: hsl(var(--heroui-foreground));
+  --color-content-1: hsl(var(--heroui-content1));
+  --color-content-2: hsl(var(--heroui-content2));
+  --color-content-3: hsl(var(--heroui-content3));
+  --color-content-4: hsl(var(--heroui-content4));
+
+  --color-primary-50: hsl(var(--heroui-primary-50));
+  --color-primary-100: hsl(var(--heroui-primary-100));
+  --color-primary-200: hsl(var(--heroui-primary-200));
+  --color-primary-300: hsl(var(--heroui-primary-300));
+  --color-primary-400: hsl(var(--heroui-primary-400));
+  --color-primary-500: hsl(var(--heroui-primary-500));
+  --color-primary: hsl(var(--heroui-primary));
+  --color-primary-foreground: hsl(var(--heroui-primary-foreground));
+
+  --color-secondary-50: hsl(var(--heroui-secondary-50));
+  --color-secondary-100: hsl(var(--heroui-secondary-100));
+  --color-secondary-200: hsl(var(--heroui-secondary-200));
+  --color-secondary-300: hsl(var(--heroui-secondary-300));
+  --color-secondary-400: hsl(var(--heroui-secondary-400));
+  --color-secondary-500: hsl(var(--heroui-secondary-500));
+  --color-secondary: hsl(var(--heroui-secondary));
+
+  --color-success-50: hsl(var(--heroui-success-50));
+  --color-success-100: hsl(var(--heroui-success-100));
+  --color-success-200: hsl(var(--heroui-success-200));
+  --color-success-300: hsl(var(--heroui-success-300));
+  --color-success-400: hsl(var(--heroui-success-400));
+  --color-success-500: hsl(var(--heroui-success-500));
+  --color-success: hsl(var(--heroui-success));
+
+  --color-warning-50: hsl(var(--heroui-warning-50));
+  --color-warning-100: hsl(var(--heroui-warning-100));
+  --color-warning-200: hsl(var(--heroui-warning-200));
+  --color-warning-300: hsl(var(--heroui-warning-300));
+  --color-warning-400: hsl(var(--heroui-warning-400));
+  --color-warning-500: hsl(var(--heroui-warning-500));
+  --color-warning: hsl(var(--heroui-warning));
+
+  --color-danger-50: hsl(var(--heroui-danger-50));
+  --color-danger-100: hsl(var(--heroui-danger-100));
+  --color-danger-200: hsl(var(--heroui-danger-200));
+  --color-danger-300: hsl(var(--heroui-danger-300));
+  --color-danger-400: hsl(var(--heroui-danger-400));
+  --color-danger-500: hsl(var(--heroui-danger-500));
+  --color-danger: hsl(var(--heroui-danger));
+
+  /*
+   * The two type families are registered under literal names. Referencing a
+   * font loader's `--font-sans` / `--font-fraunces` variable *inside* a custom
+   * property resolved to nothing in Chromium, which quietly left every
+   * headline in the fallback face.
+   */
+  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  --type-editorial:
+    "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
+
+  /* Single source of truth for the top bar height: the 4rem bar plus its 1px
+     bottom border, which the sticky rail offsets by. */
+  --header-height: calc(4rem + 1px);
+
+  /* Page widths. `max-w-page` for any full page, `max-w-read` for a column of
+     prose. A page can cap itself narrower than `max-w-page`, never wider. */
+  --container-page: 80rem;
+  --container-read: 48rem;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+/* Everything below sits in `@layer base` on purpose. CSS inside `@layer` loses
+   to CSS outside it, so leaving these unlayered would outrank every Tailwind
+   utility, including HeroUI's own font reset. */
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+@layer components {
+  /* Section labels: sentence case, 13px, medium weight, muted. Call sites only
+     add layout. Copy passed to a label is a sentence, never shouted in caps. */
+  .tth-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--color-default-600);
+  }
+
+  /* Same job where a label sits inside a dense table header. */
+  .tth-label-sm {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-default-600);
+  }
+
+  /* A raised surface: warm `content1` fill, hairline border, 10px media
+     radius, no shadow. `DESIGN.md` keeps shadow for elevation only. */
+  .tth-panel {
+    background-color: var(--color-content-1);
+    border: 1px solid var(--color-default-100);
+    border-radius: 10px;
+  }
+}
+
+/* Amber as *text*. Declared as a Tailwind v4 `@utility` so variants like
+   `hover:text-primary-accessible` work in both themes. `#F2A93B` on paper is
+   unreadable as type, so text uses amber 700 in light and amber 400 in dark. */
+@utility text-primary-accessible {
+  color: hsl(var(--heroui-primary-800));
+
+  .dark & {
+    color: hsl(var(--heroui-primary-400));
+  }
+}

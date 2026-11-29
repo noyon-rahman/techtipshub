@@ -9,8 +9,10 @@ Conventions: [`Rules.md`](./Rules.md).
 
 ## Standing facts
 
-- Two apps, two deployments: `apps/web` (Next 16, App Router) and `apps/api`
-  (Hono on Node). Shared types and enums in `packages/shared`. Turbo drives both.
+- Three apps, three deployments: `apps/web` (Next 16, App Router), `apps/admin`
+  (React 19 on Vite with TanStack Router, no server) and `apps/api` (Hono on
+  Node). Shared types and enums in `packages/shared`, the palette and tokens in
+  `packages/theme`. Turbo drives all three.
 - Hosted on Vercel. **The plan is Hobby, so cron jobs run daily at most.** That
   is why the newsletter sends in batches on an admin press, not on a timer
   (commit `b23dd58` removed the cron path). Do not reintroduce a short cron.
@@ -140,6 +142,20 @@ Things known to be wrong or unfinished, in the order they matter.
    by the API stage (old handle points at the new one) and by the build, but
    `permanentRedirect` was never observed over a network response, which needs
    `next start` rather than `next dev`.
+7. **The admin app's domain is not decided.** The panel calls the API directly
+   with the session cookie, which works only while the two are the same site
+   (`admin.techtipshub.com` and `api.techtipshub.com`, or two ports on one host
+   in development). On a different registrable domain the cookie is a
+   third-party cookie and browsers drop it, and the API has to hand the tokens
+   to the client instead.
+8. **Publishing from `apps/admin` no longer refreshes the public site.** The
+   `revalidateTag`/`revalidatePath` calls lived in the same Next deployment as
+   the pages they refreshed. The fix is for the API to call the site's
+   revalidation route with a shared secret when a publish commits, so every
+   admin client gets it.
+9. **Ten admin screens are not ported.** `apps/admin` has the dashboard, the
+   articles list and the members list. The rest are listed with a port order in
+   `apps/admin/README.md`.
 
 ## Traps and hard-won notes
 
@@ -430,6 +446,17 @@ Things known to be wrong or unfinished, in the order they matter.
 
 One line per meaningful change in state, with the phase it came from. This is
 the only history section here.
+
+- 2026-11-29: `apps/admin` added: the admin panel as its own app on its own
+  origin, with no server and no proxy. React 19 on Vite, TanStack Router
+  (file-based, `src/routes`), TanStack Query, the same HeroUI kit and the same
+  palette from the new `packages/theme`. Built end to end: sign-in, the gate,
+  the shell, the dashboard, the articles list and the members list. The API's
+  `auth()` now accepts the access token from the `tth_access_token` cookie as
+  well as from the `Authorization` header, because a browser-only client cannot
+  read an httpOnly token to build a header. `apps/api` CORS gained
+  `http://localhost:3001`. The site's admin screens stay where they are until
+  each one is ported; see `apps/admin/README.md` for the order.
 
 - 2026-11-30: The light page background is white (`#FFFFFF`, was `#FCFAF6`).
   The admin shell keeps the old warm paper through `bg-admin-paper` (`#FCFAF6`

@@ -1,0 +1,24 @@
+{
+  "name": "@techtipshub/theme",
+  "version": "0.0.0",
+  "private": true,
+  "license": "ISC",
+  "type": "commonjs",
+  "files": [
+    "tailwind.js",
+    "heroui-plugin.cjs",
+    "src"
+  ],
+  "exports": {
+    "./tailwind": "./tailwind.js",
+    "./heroui-plugin": "./heroui-plugin.cjs",
+    "./tokens.css": "./src/tokens.css",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@heroui/theme": "^2.4.26"
+  },
+  "devDependencies": {
+    "@techtipshub/typescript-config": "workspace:*"
+  }
+}
