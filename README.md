@@ -10,7 +10,9 @@
 Practical writing on web development, AI and the tools modern developers use: tutorials, explainers and honest tool comparisons.
 
 [![Live Site][badge-site]][site-url]
+[![Admin Panel][badge-admin]][admin-url]
 [![API][badge-api]][api-url]
+[![DeepWiki][badge-deepwiki]][deepwiki-url]
 [![License: MIT][badge-license]][license-url]
 [![PRs Welcome][badge-prs]][prs-url]
 
@@ -27,7 +29,7 @@ Practical writing on web development, AI and the tools modern developers use: tu
 [![Turborepo][badge-turbo]][turbo-url]
 [![Vercel][badge-vercel]][vercel-url]
 
-[Live site][site-url] · [API health][api-health-url] · [Product spec](./PRD.md) · [Architecture](./Architecture.md) · [Design](./DESIGN.md) · [Report a bug][issues-url]
+[Live site][site-url] · [Admin panel][admin-url] · [API health][api-health-url] · [DeepWiki docs][deepwiki-url] · [Product spec](./PRD.md) · [Architecture](./Architecture.md) · [Design](./DESIGN.md) · [Report a bug][issues-url]
 
 </div>
 
@@ -64,11 +66,13 @@ TechTipsHub is a full-stack publishing platform for developers. A member writes 
 
 It is a **pnpm + Turborepo monorepo** with three separately deployed applications and two shared packages:
 
-- **`apps/web`**: the Next.js 16 site (App Router, React 19, HeroUI, Tailwind CSS v4).
-- **`apps/admin`**: the admin panel (React 19 on Vite, TanStack Router), a browser-only client of the API.
-- **`apps/api`**: the Hono REST API on Node, backed by MongoDB through Mongoose.
+- **`apps/web`** — the Next.js 16 site (App Router, React 19, HeroUI, Tailwind CSS v4).
+- **`apps/admin`** — the admin panel (React 19 on Vite, TanStack Router), a browser-only client of the API.
+- **`apps/api`** — the Hono REST API on Node, backed by MongoDB through Mongoose.
 
 The web app never talks to MongoDB, and the API never renders HTML. The only contract between them is HTTP plus the types in `packages/shared`.
+
+> **Codebase wiki:** the full architecture, module breakdown and data model are indexed and searchable at [deepwiki.com/noyon-rahman/techtipshub][deepwiki-url].
 
 ### The one rule the product is built around
 
@@ -131,6 +135,7 @@ Every article is set to **Everyone** or **Members only** in the composer, and th
 | --- | --- |
 | Monorepo | pnpm workspaces + Turborepo |
 | Web framework | Next.js 16 (App Router), React 19 |
+| Admin framework | React 19 on Vite 7, TanStack Router 1 |
 | UI | HeroUI v2, Tailwind CSS v4, Framer Motion, Recharts |
 | Editor | Tiptap 3 (`@tiptap/react`, starter-kit, lowlight) |
 | Client data | TanStack Query v5, React Hook Form + Zod, Axios |
@@ -140,9 +145,9 @@ Every article is set to **Everyone** or **Members only** in the composer, and th
 | Auth | Stateless JWT sessions in httpOnly cookies (no auth library) |
 | Mail | Resend (`mjml` templates) |
 | Media | Cloudinary |
-| Language | TypeScript |
+| Language | TypeScript 6 |
 | Tooling | ESLint (flat config), Prettier, `tsx` |
-| Hosting | Vercel (both apps), MongoDB Atlas |
+| Hosting | Vercel (all three apps), MongoDB Atlas |
 
 ## Repository layout
 
@@ -157,10 +162,16 @@ techtipshub/
 │   │       ├── hooks/          # TanStack Query hooks per domain
 │   │       ├── lib/            # Session, routing, axios instance
 │   │       └── config/         # site, legal, ads, fonts, api, env
+│   ├── admin/                  # Admin panel (Vite + TanStack Router) @techtipshub/admin
+│   │   └── src/
+│   │       ├── routes/         # File-based routes (_shell, login, dashboard …)
+│   │       ├── components/     # Admin UI: shell, screens, modals
+│   │       ├── hooks/          # TanStack Query hooks for admin resources
+│   │       └── lib/            # API client, session helpers, search schemas
 │   └── api/                    # Hono REST API              @techtipshub/api
 │       └── src/
 │           ├── app/            # Hono app, error handler
-│           ├── modules/        # auth, blog, comment, user, admin, ...
+│           ├── modules/        # auth, blog, comment, user, admin, …
 │           ├── middlewares/    # auth, rate limiting, validation
 │           ├── db/             # MongoDB connection
 │           └── emails/         # MJML templates
@@ -198,9 +209,10 @@ Each app reads its own env file. Copy the examples and fill them in.
 ```bash
 cp apps/api/.env.example apps/api/.env.development
 cp apps/web/.env.example apps/web/.env.development
+cp apps/admin/.env.example apps/admin/.env.development.local
 ```
 
-**`apps/api/.env.development`**: every key is documented inline in the file. The essentials:
+**`apps/api/.env.development`** — every key is documented inline in the file. The essentials:
 
 | Variable | Purpose |
 | --- | --- |
@@ -208,6 +220,7 @@ cp apps/web/.env.example apps/web/.env.development
 | `DATABASE_URL` | MongoDB connection string |
 | `API_BASE_URL` | Public base URL of the API, including `/api/v1` |
 | `CLIENT_BASE_URL` | Base URL of the web app (used for redirects and mail links) |
+| `ADMIN_BASE_URL` | Base URL of the admin panel (added to the CORS allowlist) |
 | `JWT_ACCESS_TOKEN_SECRET` / `JWT_REFRESH_TOKEN_SECRET` | Session signing secrets |
 | `JWT_RESET_PASSWORD_SECRET` | Password-reset token secret |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Image uploads |
@@ -217,7 +230,7 @@ cp apps/web/.env.example apps/web/.env.development
 | `AUTH_RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_WINDOW_MINUTES` | Sign-in / signup rate limiting |
 | `TRUST_PROXY` | Set `true` when the API sits behind a proxy (Vercel) |
 
-**`apps/web/.env.development`**: a smaller set:
+**`apps/web/.env.development`** — a smaller set:
 
 | Variable | Purpose |
 | --- | --- |
@@ -227,14 +240,22 @@ cp apps/web/.env.example apps/web/.env.development
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Contact address shown on the site |
 | `NEXT_PUBLIC_ADSENSE_ENABLED` | Toggle AdSense slots |
 
+**`apps/admin/.env.development.local`**:
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | API origin + versioned prefix (`http://localhost:5000/api/v1`) |
+| `VITE_SITE_URL` | Public site URL (for "back to site" links) |
+
 > **Never commit a real secret.** Only `.env.example` files are tracked; `.env*` files are git-ignored.
 
 ### Run in development
 
 ```bash
-pnpm dev            # both apps through Turbo
-pnpm dev:web        # web app only  → http://localhost:3000
-pnpm dev:api        # API only      → http://localhost:5000
+pnpm dev            # all three apps through Turbo
+pnpm dev:web        # web app only   → http://localhost:3000
+pnpm dev:admin      # admin only     → http://localhost:3001
+pnpm dev:api        # API only       → http://localhost:5000
 ```
 
 ### Build for production
@@ -252,6 +273,7 @@ Run from the repository root:
 | --- | --- |
 | `pnpm dev` | Start all apps in watch mode (Turbo) |
 | `pnpm dev:web` | Start only `@techtipshub/web` |
+| `pnpm dev:admin` | Start only `@techtipshub/admin` |
 | `pnpm dev:api` | Start only `@techtipshub/api` |
 | `pnpm build` | Build all workspaces (respecting `^build` order) |
 | `pnpm start` | Start the built apps |
@@ -310,17 +332,18 @@ Health check: `GET /health` → `OK✅`
 
 **Feed order.** One file decides it: `apps/api/src/modules/blog/blog.ranking.ts`. The default `sort=ranking` is an engagement score (upvotes ×4, comments ×5, views ×0.1, downvotes ×3 subtracted, plus a 45-day freshness window), personalized by the reader's chosen interests. `sort=newest` is publication order. Every order ends on `_id: -1` so offset paging never repeats a card.
 
-See [`Architecture.md`](./Architecture.md) for the full walkthrough.
+See [`Architecture.md`](./Architecture.md) for the full walkthrough, or browse the auto-generated module index at [deepwiki.com/noyon-rahman/techtipshub][deepwiki-url].
 
 ## Security model
 
 - **One authority.** Only the API decides who is signed in; the web app never decodes or trusts a token on its own.
-- **Cookie sessions.** `httpOnly`, `sameSite: Lax`, `secure` in production, one-year lifetime: the API, not the browser clock, decides when a session ends.
+- **Cookie sessions.** `httpOnly`, `secure` in production, one-year lifetime (the token's own expiry governs the session, not the cookie's). `sameSite: None` in production (required because the admin panel and API are on different Vercel subdomains); `sameSite: Lax` in development.
 - **Session revocation.** Bumping `tokenVersion` makes "sign out everywhere", a password change and a reset actually invalidate a stolen refresh token.
 - **Deny-by-default proxy.** The browser-to-API proxy is an allowlist; a same-origin check protects state-changing calls from cross-site form posts.
 - **Role checks in the admin app and the API.** `apps/admin`'s gate refuses its shell to a non-admin, and the API's `auth(...roles)` middleware refuses every admin call again.
 - **Rate limiting** on sign-in, signup and Google-start attempts, with a `TRUST_PROXY` flag that must be set correctly in production.
 - **Input validation** with Zod at every boundary; errors never leak internals.
+- **CORS allowlist** fixed in code (`apps/api/src/app/app.ts`); a new production origin requires a code change, not a dashboard setting.
 
 ## Testing
 
@@ -341,8 +364,18 @@ Individual scripts under `scripts/test/` can also be run directly with `tsx` / `
 
 ## Deployment
 
-Both apps deploy to **Vercel** as separate projects. The API validates its environment at boot (`apps/api/src/config/env.ts`) and ships a `vercel.json`.
+All three apps deploy to **Vercel** as separate projects. The API validates its environment at boot (`apps/api/src/config/env.ts`).
 
+| App | URL |
+| --- | --- |
+| Web | [techtipshub.vercel.app][site-url] |
+| Admin panel | [admin-techtipshub.vercel.app][admin-url] |
+| API | [api-techtipshub.vercel.app][api-url] |
+
+Deployment notes:
+
+- Each app has its own `vercel.json`. Set the **Root Directory** in Vercel to the app's folder (e.g. `apps/admin`).
+- The admin panel's `vercel.json` includes a catch-all rewrite to `index.html` so client-side navigation works after a hard reload.
 - The API's CORS list is fixed in `apps/api/src/app/app.ts`, so a new allowed origin is a code change rather than a dashboard setting.
 - Mail and the newsletter **degrade rather than fail**: no `RESEND_API_KEY` means no mail is sent; no `RESEND_WEBHOOK_SECRET` makes the bounce endpoint answer `503`.
 - Set every required environment variable in each Vercel project (mirror the `.env.example` files).
@@ -362,9 +395,11 @@ The repo carries its own specification. Read the one that governs your work:
 | [`docs/admin-panel.md`](./docs/admin-panel.md) | Every admin surface, in detail |
 | [`docs/newsletter.md`](./docs/newsletter.md) | The newsletter feature, in detail |
 
+For a browsable, searchable codebase index see [deepwiki.com/noyon-rahman/techtipshub][deepwiki-url].
+
 ## Contributing
 
-1. Fork the repo and branch off `dev` (the default working branch is `main`; feature work lands on `dev`).
+1. Fork the repo and branch off `dev` (the default working branch; `main` is the stable branch).
 2. Install with `pnpm install` and add the required `.env` files.
 3. Keep changes consistent with `Rules.md` and the surrounding code.
 4. Before opening a PR, run the full local gate:
@@ -373,7 +408,7 @@ The repo carries its own specification. Read the one that governs your work:
    pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
    ```
 
-5. Open a pull request describing the change and referencing the governing document(s).
+5. Open a pull request against `dev` describing the change and referencing the governing document(s).
 
 Found a bug or have a request? [Open an issue][issues-url].
 
@@ -389,8 +424,10 @@ Released under the [MIT License](./apps/web/LICENSE).
 
 <!-- Reference links -->
 [site-url]: https://techtipshub.vercel.app
+[admin-url]: https://admin-techtipshub.vercel.app
 [api-url]: https://api-techtipshub.vercel.app
 [api-health-url]: https://api-techtipshub.vercel.app/health
+[deepwiki-url]: https://deepwiki.com/noyon-rahman/techtipshub
 [license-url]: ./apps/web/LICENSE
 [prs-url]: https://github.com/noyonalways/techtipshub/pulls
 [issues-url]: https://github.com/noyonalways/techtipshub/issues
@@ -411,7 +448,9 @@ Released under the [MIT License](./apps/web/LICENSE).
 
 <!-- Badges -->
 [badge-site]: https://img.shields.io/badge/live-techtipshub.vercel.app-16a34a?logo=vercel&logoColor=white
+[badge-admin]: https://img.shields.io/badge/admin-admin--techtipshub.vercel.app-7c3aed?logo=vercel&logoColor=white
 [badge-api]: https://img.shields.io/badge/api-api--techtipshub-0ea5e9?logo=hono&logoColor=white
+[badge-deepwiki]: https://deepwiki.com/badge.svg
 [badge-license]: https://img.shields.io/badge/license-MIT-blue
 [badge-prs]: https://img.shields.io/badge/PRs-welcome-brightgreen
 
