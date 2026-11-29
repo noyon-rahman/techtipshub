@@ -12,6 +12,7 @@ import {
   useExportSubscribers,
   useNewsletterSubscribers,
   useRemoveSubscriber,
+  useResubscribeSubscriber,
 } from "@/hooks/admin-newsletter";
 import { listParam, useAdminListParams } from "@/hooks/use-admin-list-params";
 import type { INewsletterSubscriber } from "@/services/admin/newsletter";
@@ -23,11 +24,24 @@ import AddSubscriberModal from "./add-subscriber-modal";
 import { quietButton } from "./buttons";
 import SubscriberList from "./subscriber-list";
 
+const SORT_OPTIONS = [
+  { value: "-createdAt", label: "Newest first" },
+  { value: "createdAt", label: "Oldest first" },
+  { value: "name", label: "Name A→Z" },
+  { value: "-name", label: "Name Z→A" },
+] as const;
+
+type TSortValue = (typeof SORT_OPTIONS)[number]["value"];
+
 const SUBSCRIBER_LIST = {
   status: listParam({
     values: ["all", "active", "unsubscribed", "bounced", "complained"] as const,
     default: "all",
     resetsPage: true,
+  }),
+  sort: listParam({
+    values: SORT_OPTIONS.map((opt) => opt.value) as unknown as TSortValue[],
+    default: "-createdAt" as TSortValue,
   }),
   searchTerm: listParam({ default: "", resetsPage: true }),
   page: listParam({ default: 1 }),
@@ -54,8 +68,11 @@ const SubscribersTab = () => {
   const [addOpen, setAddOpen] = useState(false);
   const [removing, setRemoving] = useState<INewsletterSubscriber | null>(null);
   const [deleting, setDeleting] = useState<INewsletterSubscriber | null>(null);
+  const [resubscribing, setResubscribing] =
+    useState<INewsletterSubscriber | null>(null);
   const confirm = useDisclosure();
   const confirmDelete = useDisclosure();
+  const confirmResubscribe = useDisclosure();
 
   // Settling a search reads the latest setter without restarting the timer.
   const setFiltersRef = useRef(filters.set);
@@ -74,10 +91,12 @@ const SubscribersTab = () => {
     page: filters.values.page,
     limit: filters.values.limit,
     status: filters.values.status,
+    sort: filters.values.sort,
     searchTerm: filters.values.searchTerm,
   });
   const remove = useRemoveSubscriber();
   const deletePermanent = useDeleteSubscriberPermanently();
+  const resubscribe = useResubscribeSubscriber();
   const exportList = useExportSubscribers();
 
   const meta = listQuery.meta;
@@ -104,6 +123,17 @@ const SubscribersTab = () => {
     if (deletePermanent.isPending) return;
     confirmDelete.onClose();
     setDeleting(null);
+  };
+
+  const askResubscribe = (subscriber: INewsletterSubscriber) => {
+    setResubscribing(subscriber);
+    confirmResubscribe.onOpen();
+  };
+
+  const closeConfirmResubscribe = () => {
+    if (resubscribe.isPending) return;
+    confirmResubscribe.onClose();
+    setResubscribing(null);
   };
 
   return (
@@ -134,6 +164,17 @@ const SubscribersTab = () => {
               </button>
             ) : null}
           </div>
+
+          <ListSelect
+            label="Sort"
+            hideLabel
+            value={filters.values.sort}
+            onChange={(value) => filters.set({ sort: value as TSortValue })}
+            options={SORT_OPTIONS.map((opt) => ({
+              value: opt.value,
+              label: opt.label,
+            }))}
+          />
 
           <ListSelect
             label="Per page"
@@ -191,8 +232,14 @@ const SubscribersTab = () => {
           deletingId={
             deletePermanent.isPending ? deletePermanent.variables : undefined
           }
+          resubscribingEmail={
+            resubscribe.isPending
+              ? resubscribe.variables?.email
+              : undefined
+          }
           onRemove={askRemove}
           onDeletePermanent={askDeletePermanent}
+          onResubscribe={askResubscribe}
         />
 
         {!listQuery.isLoading &&
@@ -216,6 +263,34 @@ const SubscribersTab = () => {
       </p>
 
       <AddSubscriberModal isOpen={addOpen} onClose={() => setAddOpen(false)} />
+
+      <ConfirmDialog
+        isOpen={confirmResubscribe.isOpen}
+        onOpenChange={(open) => {
+          if (!open) closeConfirmResubscribe();
+        }}
+        title={
+          resubscribing
+            ? `Re-subscribe ${resubscribing.email}?`
+            : "Re-subscribe this address?"
+        }
+        description="They will be added back to the active list and will receive future campaigns. No welcome email will be sent."
+        confirmLabel="Re-subscribe"
+        tone="default"
+        isPending={resubscribe.isPending}
+        onConfirm={() => {
+          if (!resubscribing) return;
+          resubscribe.mutate(
+            { name: resubscribing.name, email: resubscribing.email },
+            {
+              onSuccess: () => {
+                confirmResubscribe.onClose();
+                setResubscribing(null);
+              },
+            },
+          );
+        }}
+      />
 
       <ConfirmDialog
         isOpen={confirm.isOpen}

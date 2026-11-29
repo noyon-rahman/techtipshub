@@ -15,6 +15,7 @@ import {
   type TPersonRow,
 } from "@/hooks/admin-members";
 import { useMemberArticles } from "@/hooks/admin-member-articles";
+import { useMemberBookmarks } from "@/hooks/admin-member-bookmarks";
 import {
   useBlockUser,
   useDeleteUserAccount,
@@ -272,6 +273,7 @@ const MemberDetail = ({ memberId }: { memberId: string }) => {
   const member = memberQuery.member;
 
   const articlesQuery = useMemberArticles(member ? memberId : undefined);
+  const bookmarksQuery = useMemberBookmarks(member ? memberId : undefined);
   const followersQuery = useMemberFollowers(member ? memberId : undefined);
   const followingQuery = useMemberFollowing(member ? memberId : undefined);
 
@@ -385,6 +387,11 @@ const MemberDetail = ({ memberId }: { memberId: string }) => {
   const articles = articlesQuery.data;
   const articlesFailed = articles?.failed ?? false;
   const articlesTotal = articlesFailed ? undefined : articles?.total;
+
+  const bookmarks = bookmarksQuery.data;
+  const bookmarksFailed = bookmarks?.failed ?? false;
+  const bookmarksTotal = bookmarksFailed ? undefined : bookmarks?.total;
+
   const joined = formatDate(member.createdAt);
 
   return (
@@ -696,34 +703,88 @@ const MemberDetail = ({ memberId }: { memberId: string }) => {
             )}
         </SectionCard>
 
-        <SectionCard
-          title="Follows"
-          description="Who this member reads, and who reads them."
-        >
-          <div className="space-y-5">
-            <PeopleList
-              title="Follows"
-              people={followingQuery.data}
-              empty="This member does not follow anyone."
-              href={followingHref}
-              loading={followingQuery.isLoading}
-              error={followingQuery.isError}
-              onRetry={() => followingQuery.refetch()}
-            />
-            <PeopleList
-              title="Followed by"
-              people={followersQuery.data}
-              empty="Nobody follows this member yet."
-              href={followersHref}
-              loading={followersQuery.isLoading}
-              error={followersQuery.isError}
-              onRetry={() => followersQuery.refetch()}
-            />
-            <p className="text-xs text-default-600">
-              Showing up to {MEMBER_PEOPLE_LIMIT} rows per list.
-            </p>
-          </div>
-        </SectionCard>
+        <div className="space-y-6">
+          <SectionCard
+            title="Bookmarks"
+            description={
+              typeof bookmarksTotal === "number" && bookmarksTotal > 0
+                ? `${formatCount(bookmarksTotal)} saved article${bookmarksTotal === 1 ? "" : "s"}`
+                : "Articles saved by this member"
+            }
+          >
+            {bookmarksQuery.isLoading && (
+              <div className="space-y-3">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <Skeleton key={index} className="h-12 w-full rounded-md" />
+                ))}
+                <p className="sr-only" role="status">
+                  Loading bookmarks
+                </p>
+              </div>
+            )}
+
+            {!bookmarksQuery.isLoading && bookmarksFailed && (
+              <BlockError
+                title="Bookmarks could not be loaded"
+                description="The bookmark list did not come back. Try again in a moment."
+                action={
+                  <RetryButton onClick={() => bookmarksQuery.refetch()} />
+                }
+              />
+            )}
+
+            {!bookmarksQuery.isLoading &&
+              !bookmarksFailed &&
+              (bookmarks?.result.length ?? 0) === 0 && (
+                <EmptyState
+                  variant="inline"
+                  title="No bookmarks"
+                  description={`${
+                    member.fullName || "This member"
+                  } has not saved any articles yet.`}
+                />
+              )}
+
+            {!bookmarksQuery.isLoading &&
+              !bookmarksFailed &&
+              (bookmarks?.result.length ?? 0) > 0 && (
+                <ul className="divide-y divide-default/50">
+                  {bookmarks!.result.map((blog) => (
+                    <ArticleRow key={blog._id} blog={blog} />
+                  ))}
+                </ul>
+              )}
+          </SectionCard>
+
+          <SectionCard
+            title="Follows"
+            description="Who this member reads, and who reads them."
+          >
+            <div className="space-y-5">
+              <PeopleList
+                title="Follows"
+                people={followingQuery.data}
+                empty="This member does not follow anyone."
+                href={followingHref}
+                loading={followingQuery.isLoading}
+                error={followingQuery.isError}
+                onRetry={() => followingQuery.refetch()}
+              />
+              <PeopleList
+                title="Followed by"
+                people={followersQuery.data}
+                empty="Nobody follows this member yet."
+                href={followersHref}
+                loading={followersQuery.isLoading}
+                error={followersQuery.isError}
+                onRetry={() => followersQuery.refetch()}
+              />
+              <p className="text-xs text-default-600">
+                Showing up to {MEMBER_PEOPLE_LIMIT} rows per list.
+              </p>
+            </div>
+          </SectionCard>
+        </div>
       </div>
     </div>
   );

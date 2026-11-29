@@ -9,6 +9,7 @@ import { userController } from "../user/user.controller";
 import { userValidationSchema } from "../user/user.validation";
 import { adminController } from "./admin.controller";
 import { adminCommentController } from "./admin.comment.controller";
+import { bookmarkController } from "../bookmark/bookmark.controller";
 
 const adminUserRouter = new Hono<TAppBindings>();
 
@@ -20,6 +21,7 @@ adminUserRouter.get("/trash", userController.getDeletedUsers);
 // One member for the detail screen. The list endpoint cannot stand in: it is
 // capped at 100 rows and only matches names, handles and emails.
 adminUserRouter.get("/:id", adminController.getMember);
+adminUserRouter.get("/:id/bookmarks", bookmarkController.getUserBookmarks);
 
 adminUserRouter.patch("/:id/restore", userController.restoreUser);
 adminUserRouter.patch("/:id/block", userController.blockUser);

@@ -3,6 +3,7 @@ import { USER_ROLE } from "../../constant";
 import type { TAppBindings } from "../../interface/bindings";
 import { auth, optionalAuth, validate, withUploads } from "../../middlewares";
 import { commentValidationSchema } from "../comment/comment.validation";
+import { bookmarkController } from "../bookmark/bookmark.controller";
 import { blogController } from "./blog.controller";
 import { blogValidationSchema } from "./blog.validation";
 
@@ -32,6 +33,12 @@ blogRouter.get(
   "/my-blogs",
   auth(USER_ROLE.USER, USER_ROLE.ADMIN),
   blogController.getLoggedInUserBlogs,
+);
+
+blogRouter.get(
+  "/my-bookmarks",
+  auth(USER_ROLE.USER),
+  bookmarkController.getMyBookmarks,
 );
 
 blogRouter.get("/users/:userId", blogController.getAllBlogsByUserId);
@@ -71,6 +78,18 @@ blogRouter.get(
   "/:id/vote-status",
   auth(USER_ROLE.USER),
   blogController.getVoteStatus,
+);
+
+blogRouter.put(
+  "/:id/bookmark",
+  auth(USER_ROLE.USER),
+  bookmarkController.toggle,
+);
+
+blogRouter.get(
+  "/:id/bookmark-status",
+  auth(USER_ROLE.USER),
+  bookmarkController.getStatus,
 );
 
 blogRouter.post(

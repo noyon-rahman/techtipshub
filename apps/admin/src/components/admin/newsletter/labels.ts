@@ -40,5 +40,8 @@ export const SUPPRESS_REASON: Record<"bounced" | "complained", string> = {
 
 export const canRemove = (status: TSubscriberStatus) => status === "active";
 
+export const canResubscribe = (status: TSubscriberStatus) =>
+  status === "unsubscribed";
+
 /** Issues cannot be edited or deleted once the first batch is out. */
 export const isEditable = (status: TCampaignStatus) => status === "draft";

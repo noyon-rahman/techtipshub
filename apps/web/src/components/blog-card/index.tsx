@@ -1,5 +1,6 @@
 import { IBlog } from "@/types";
 import UserAvatar from "@/components/ui/user-avatar";
+import BookmarkButton from "@/components/ui/bookmark-button";
 import { publicProfilePath } from "@/lib/blog-routes";
 import Link from "next/link";
 import { AiOutlineComment } from "react-icons/ai";
@@ -21,6 +22,7 @@ const EXCERPT_LENGTH = 180;
  * only adds a tab stop.
  */
 const BlogCard = ({
+  _id,
   author,
   title,
   content,
@@ -152,8 +154,7 @@ const BlogCard = ({
             )}
           </div>
 
-          {hasStats && (
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs tabular-nums text-default-600">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs tabular-nums text-default-600">
               {hasVotes && (
                 <span
                   className="flex items-center gap-1.5"
@@ -192,8 +193,17 @@ const BlogCard = ({
                   {totalViews}
                 </span>
               )}
+
+              <div className="ml-auto">
+                <BookmarkButton
+                  blogId={_id}
+                  slug={slug}
+                  variant="light"
+                  size="sm"
+                  isIconOnly
+                />
+              </div>
             </div>
-          )}
         </div>
       </div>
     </article>

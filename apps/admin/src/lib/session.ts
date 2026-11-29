@@ -33,3 +33,20 @@ export const signOut = async () => {
 };
 
 export const isAdmin = (user: IUser | null) => user?.role === USER_ROLES.ADMIN;
+
+export const forgetPassword = async (email: string) => {
+  await request({
+    url: "/auth/forget-password",
+    method: "POST",
+    data: { email },
+  });
+};
+
+export const resetPassword = async (token: string, newPassword: string) => {
+  await request({
+    url: "/auth/reset-password",
+    method: "POST",
+    data: { newPassword },
+    headers: { "x-reset-token": token },
+  });
+};

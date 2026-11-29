@@ -51,6 +51,7 @@ export const memberKeys = {
   followers: (id: string) => [...memberKeys.detail(id), "followers"] as const,
   following: (id: string) => [...memberKeys.detail(id), "following"] as const,
   articles: (id: string) => [...memberKeys.detail(id), "articles"] as const,
+  bookmarks: (id: string) => [...memberKeys.detail(id), "bookmarks"] as const,
 };
 
 export const commentKeys = {

@@ -6,6 +6,7 @@ import {
   useCampaignProgress,
   useContinueCampaign,
   useDeleteCampaign,
+  usePreviewCampaign,
   useStartCampaign,
 } from "@/hooks/admin-newsletter";
 import {
@@ -95,7 +96,9 @@ const CampaignDetail = ({
   const start = useStartCampaign();
   const drain = useContinueCampaign();
   const remove = useDeleteCampaign();
+  const previewMutation = usePreviewCampaign();
   const confirm = useDisclosure();
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [recipientMode, setRecipientMode] =
     useState<RecipientMode>(initialRecipientMode);
   const [selectedIds, setSelectedIds] = useState<string[]>(initialSelectedIds);
@@ -257,6 +260,19 @@ const CampaignDetail = ({
               A sent campaign is a record: its copy and article list are exactly
               what went out.
             </p>
+            <button
+              type="button"
+              onClick={() =>
+                previewMutation.mutate(campaign._id, {
+                  onSuccess: () => setPreviewOpen(true),
+                })
+              }
+              disabled={previewMutation.isPending}
+              aria-busy={previewMutation.isPending}
+              className={quietButton}
+            >
+              {previewMutation.isPending ? "Rendering…" : "Preview email"}
+            </button>
           </div>
 
           {campaign.intro && (
@@ -283,6 +299,39 @@ const CampaignDetail = ({
           </ol>
         </div>
       )}
+
+      <Modal
+        isOpen={previewOpen}
+        onOpenChange={setPreviewOpen}
+        size="4xl"
+        radius="lg"
+        scrollBehavior="inside"
+      >
+        <ModalContent>
+          <ModalHeader className="pb-2 pt-5">
+            <span className="font-[family-name:var(--type-editorial)] text-lg font-semibold tracking-[-0.015em]">
+              {campaign.subject}
+            </span>
+          </ModalHeader>
+          <ModalBody className="pb-5">
+            {(previewMutation.data as { data?: { html?: string } })?.data
+              ?.html ? (
+              <iframe
+                title="Newsletter preview"
+                srcDoc={
+                  (
+                    previewMutation.data as { data?: { html?: string } }
+                  )?.data?.html
+                }
+                sandbox=""
+                className="h-[32rem] w-full rounded-[6px] border border-default/60 bg-white"
+              />
+            ) : (
+              <p className="text-sm text-default-600">No preview available.</p>
+            )}
+          </ModalBody>
+        </ModalContent>
+      </Modal>
 
       <Modal
         isOpen={confirm.isOpen}

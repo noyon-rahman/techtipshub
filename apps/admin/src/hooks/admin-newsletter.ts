@@ -172,6 +172,35 @@ export const useDeleteSubscriberPermanently = () => {
   });
 };
 
+export const useResubscribeSubscriber = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["ADMIN_NEWSLETTER_RESUBSCRIBE"],
+    mutationFn: (subscriber: { name: string; email: string }) =>
+      addSubscriber({
+        name: subscriber.name,
+        email: subscriber.email,
+        sendWelcome: false,
+      }),
+    onSuccess: (data) => {
+      const email = (data as { data?: { email?: string } })?.data?.email;
+      toast.success(
+        email ? `${email} is back on the list.` : "Subscriber restored.",
+        { id: "admin-newsletter-resubscribe" },
+      );
+      queryClient.invalidateQueries({
+        queryKey: newsletterKeys.subscribers.all(),
+      });
+    },
+    onError: (error: Error) => {
+      toast.error(error?.message || "Could not re-subscribe.", {
+        id: "admin-newsletter-resubscribe",
+      });
+    },
+  });
+};
+
 export const useExportSubscribers = () => {
   return useMutation({
     mutationKey: ["ADMIN_NEWSLETTER_EXPORT"],

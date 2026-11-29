@@ -17,6 +17,7 @@ import {
   SUBSCRIBER_LABEL,
   SUPPRESS_REASON,
   canRemove,
+  canResubscribe,
 } from "./labels";
 import SubscriberFilters, { type SubscriberFilter } from "./subscriber-filters";
 
@@ -36,8 +37,10 @@ interface IListProps {
   /** Removing takes a round trip, so the row it belongs to says so. */
   removingEmail?: string;
   deletingId?: string;
+  resubscribingEmail?: string;
   onRemove: (subscriber: INewsletterSubscriber) => void;
   onDeletePermanent: (subscriber: INewsletterSubscriber) => void;
+  onResubscribe: (subscriber: INewsletterSubscriber) => void;
 }
 
 const statusTone: Record<TSubscriberStatus, string> = {
@@ -78,8 +81,10 @@ const SubscriberList = ({
   onClearSearch,
   removingEmail,
   deletingId,
+  resubscribingEmail,
   onRemove,
   onDeletePermanent,
+  onResubscribe,
 }: IListProps) => {
   const listRef = useRef<HTMLUListElement>(null);
   const headerId = useId();
@@ -238,6 +243,7 @@ const SubscriberList = ({
         {rows.map((subscriber) => {
           const busy = removingEmail === subscriber.email;
           const deleting = deletingId === subscriber._id;
+          const restoring = resubscribingEmail === subscriber.email;
           const reason =
             subscriber.status === "bounced" ||
             subscriber.status === "complained"
@@ -294,17 +300,28 @@ const SubscriberList = ({
                   <button
                     type="button"
                     onClick={() => onRemove(subscriber)}
-                    disabled={busy || deleting}
+                    disabled={busy || deleting || restoring}
                     aria-label={`Unsubscribe ${subscriber.email} from the newsletter`}
                     className={`inline-flex min-h-11 items-center justify-center rounded-[6px] px-2.5 text-xs font-medium text-default-700 transition-colors hover:bg-default-100 hover:text-foreground disabled:opacity-60 lg:min-h-8 ${focusRing}`}
                   >
                     {busy ? "Removing…" : "Unsubscribe"}
                   </button>
                 )}
+                {canResubscribe(subscriber.status) && (
+                  <button
+                    type="button"
+                    onClick={() => onResubscribe(subscriber)}
+                    disabled={busy || deleting || restoring}
+                    aria-label={`Re-subscribe ${subscriber.email} to the newsletter`}
+                    className={`inline-flex min-h-11 items-center justify-center rounded-[6px] px-2.5 text-xs font-medium text-success-700 transition-colors hover:bg-success/10 hover:text-success-800 disabled:opacity-60 dark:text-success-400 lg:min-h-8 ${focusRing}`}
+                  >
+                    {restoring ? "Restoring…" : "Re-subscribe"}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onDeletePermanent(subscriber)}
-                  disabled={busy || deleting}
+                  disabled={busy || deleting || restoring}
                   aria-label={`Delete ${subscriber.email} permanently`}
                   title="Delete permanently"
                   className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] text-default-500 transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-60 lg:min-h-8 lg:min-w-8 ${focusRing}`}

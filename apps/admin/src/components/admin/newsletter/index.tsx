@@ -1,6 +1,8 @@
 
 import { focusRing } from "@/components/kit/tau";
+import { useNewsletterSubscribers } from "@/hooks/admin-newsletter";
 import { listParam, useAdminListParams } from "@/hooks/use-admin-list-params";
+import { Skeleton } from "@heroui/skeleton";
 import { useRef, type KeyboardEvent } from "react";
 
 import CampaignsTab from "./campaigns-tab";
@@ -18,6 +20,38 @@ const NEWSLETTER_TAB = {
   }),
 } as const;
 
+const StatTile = ({
+  label,
+  value,
+  tone = "default",
+  loading,
+}: {
+  label: string;
+  value: number;
+  tone?: "success" | "danger" | "warning" | "default";
+  loading?: boolean;
+}) => {
+  const colorMap = {
+    success: "text-success-600 dark:text-success-400",
+    danger: "text-danger-600 dark:text-danger-400",
+    warning: "text-warning-600 dark:text-warning-500",
+    default: "text-foreground",
+  };
+
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-[10px] border border-default/60 bg-content-1 px-4 py-3">
+      {loading ? (
+        <Skeleton className="h-6 w-12 rounded" />
+      ) : (
+        <span className={`text-xl font-bold tabular-nums ${colorMap[tone]}`}>
+          {value.toLocaleString()}
+        </span>
+      )}
+      <span className="text-xs text-default-600">{label}</span>
+    </div>
+  );
+};
+
 /**
  * The newsletter screen.
  *
@@ -32,6 +66,9 @@ const NewsletterManager = () => {
   const filters = useAdminListParams(NEWSLETTER_TAB);
   const tab = filters.values.tab;
   const tabRef = useRef<HTMLDivElement>(null);
+
+  const stats = useNewsletterSubscribers({ page: 1, limit: 1, status: "all" });
+  const counts = stats.counts;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = TABS.findIndex((entry) => entry.id === tab);
@@ -53,6 +90,34 @@ const NewsletterManager = () => {
 
   return (
     <div className="space-y-5">
+      <div
+        aria-label="Subscriber health"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+      >
+        <StatTile
+          label="Active subscribers"
+          value={counts.active}
+          tone="success"
+          loading={stats.isLoading}
+        />
+        <StatTile
+          label="Unsubscribed"
+          value={counts.unsubscribed}
+          loading={stats.isLoading}
+        />
+        <StatTile
+          label="Bounced / Spam"
+          value={counts.bounced + counts.complained}
+          tone={counts.bounced + counts.complained > 0 ? "danger" : "default"}
+          loading={stats.isLoading}
+        />
+        <StatTile
+          label="Total ever"
+          value={counts.total}
+          loading={stats.isLoading}
+        />
+      </div>
+
       <div
         ref={tabRef}
         role="tablist"
