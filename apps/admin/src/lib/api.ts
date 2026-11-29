@@ -3,10 +3,14 @@ import axios, { type AxiosRequestConfig } from "axios";
 /**
  * The one HTTP client for the admin app.
  *
- * The browser talks to the API directly, so every call carries the session
- * cookie. `withCredentials` is what makes the API's httpOnly cookie travel
- * with a cross-origin request; the API's CORS answer allows this origin and
- * credentials, or the cookie is dropped and every call looks signed out.
+ * The browser talks to the API directly, so every call carries the admin
+ * session cookie. `withCredentials` is what makes the API's httpOnly cookie
+ * travel with a cross-origin request; the API's CORS answer allows this origin
+ * and credentials, or the cookie is dropped and every call looks signed out.
+ *
+ * `X-Client: admin` is what keeps this app's session apart from the public
+ * site's. The API picks its admin cookie pair for a request that carries it,
+ * so signing into the panel never signs the reader into the site.
  */
 
 const baseURL = import.meta.env.VITE_API_URL;
@@ -48,7 +52,7 @@ const toApiError = (error: unknown): ApiError => {
 export const api = axios.create({
   baseURL,
   withCredentials: true,
-  headers: { "Content-Type": "application/json" },
+  headers: { "Content-Type": "application/json", "X-Client": "admin" },
 });
 
 /**

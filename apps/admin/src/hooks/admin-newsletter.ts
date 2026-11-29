@@ -1,11 +1,11 @@
 /**
  * Newsletter hooks, admin side.
  *
- * useNewsletterSubscribers — subscriber list with counts
- * useNewsletterCampaigns — campaign list
- * useCampaignSuggestion — heading + unsent articles for a new draft
- * useCampaign(id) — single campaign
- * useCampaignProgress(id) — polls while a campaign is sending
+ * useNewsletterSubscribers: subscriber list with counts
+ * useNewsletterCampaigns: campaign list
+ * useCampaignSuggestion: heading + unsent articles for a new draft
+ * useCampaign(id): single campaign
+ * useCampaignProgress(id): polls while a campaign is sending
  *
  * Mutations: add/remove/delete subscriber, create/update/delete/preview/test/
  * start/continue campaign.

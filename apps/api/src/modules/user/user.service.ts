@@ -3,6 +3,7 @@ import { JwtPayload } from "jsonwebtoken";
 import mongoose, { FilterQuery } from "mongoose";
 import {
   buildSearchFilter,
+  escapeRegex,
   QueryBuilder,
   type TQueryBuilderOptions,
 } from "../../builder";
@@ -183,6 +184,32 @@ const getSingleUserByUsername = async (username: string) => {
   }
 
   return user;
+};
+
+/** The columns a public people search may show. */
+const PUBLIC_PERSON_FIELDS = "fullName username profilePicture";
+
+/**
+ * Members whose name or handle contains the term.
+ *
+ * Public, and deliberately narrow: a result is a profile that already has a
+ * public page, and only the three fields that page needs leave the API.
+ * Substring matching is what lets a surname find "Noyon Rahman"; the result
+ * cap keeps one query from walking the whole collection.
+ */
+const searchUsers = async (term: string) => {
+  const value = term.trim();
+  if (!value) return [];
+
+  const match = { $regex: escapeRegex(value), $options: "i" };
+
+  return User.find({
+    $or: [{ fullName: match }, { username: match }],
+  })
+    .sort({ totalPosts: -1, fullName: 1, _id: 1 })
+    .limit(12)
+    .select(PUBLIC_PERSON_FIELDS)
+    .lean();
 };
 
 // A profile form posts "" for the fields it cleared. A blank date clears the
@@ -1603,6 +1630,7 @@ export const userService = {
   completeUsernameOnboarding,
   getUsernameState,
   findCurrentHandle,
+  searchUsers,
   blockUser,
   unBlockUser,
   resendVerificationEmail,

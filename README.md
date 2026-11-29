@@ -62,9 +62,10 @@ Practical writing on web development, AI and the tools modern developers use: tu
 
 TechTipsHub is a full-stack publishing platform for developers. A member writes an article in the browser, chooses who can read it, and publishes it to the feed. Readers sign in, upvote, comment and follow. Admins run the editorial and moderation side of the site from a dedicated panel, including a monthly newsletter roundup.
 
-It is a **pnpm + Turborepo monorepo** with two separately deployed applications and two shared packages:
+It is a **pnpm + Turborepo monorepo** with three separately deployed applications and two shared packages:
 
 - **`apps/web`**: the Next.js 16 site (App Router, React 19, HeroUI, Tailwind CSS v4).
+- **`apps/admin`**: the admin panel (React 19 on Vite, TanStack Router), a browser-only client of the API.
 - **`apps/api`**: the Hono REST API on Node, backed by MongoDB through Mongoose.
 
 The web app never talks to MongoDB, and the API never renders HTML. The only contract between them is HTTP plus the types in `packages/shared`.
@@ -113,9 +114,10 @@ Every article is set to **Everyone** or **Members only** in the composer, and th
 
 ### Admins
 
-- Thirteen management screens under `/admin`
-- Dashboard and analytics, all numbers from the API
-- Moderation queue, comment and contact-message handling
+- A separate app and deployment at `apps/admin`, not a route on the site
+- Thirteen screens: dashboard, analytics, moderation, articles, comments,
+  categories, members, messages, newsletter, trash, activity log and profile
+- All numbers come from the API
 - Article, category and member management, with block / promote / remove
 - Trash with restore, and an activity log for every meaningful action
 - Monthly newsletter builder that sends in batches of ten
@@ -149,7 +151,7 @@ techtipshub/
 ├── apps/
 │   ├── web/                    # Next.js 16 site              @techtipshub/web
 │   │   └── src/
-│   │       ├── app/            # App Router: (main|feed|admin|welcome)Layout
+│   │       ├── app/            # App Router: (main|feed|welcome)Layout
 │   │       ├── components/     # UI by feature and by primitive
 │   │       ├── services/       # Server-side data access per domain
 │   │       ├── hooks/          # TanStack Query hooks per domain
@@ -302,7 +304,7 @@ Health check: `GET /health` → `OK✅`
 2. **Server action**: `"use server"` functions for writes that must not depend on CORS (newsletter membership, profile save, article access checks).
 3. **Browser call**: post-paint interactions (votes, follow, view counting, infinite feed pages) go through an **allowlisted** proxy at `app/api/v1/[...path]/route.ts`. Deny-by-default: adding an API route does not make it reachable from the browser.
 
-**Sessions.** No auth library: the API is the only authority on who is signed in. On sign-in it sets two httpOnly cookies (`tth_access_token`, `tth_refresh_token`). The web app asks `GET /auth/session` and follows the answer; it never decodes a token. The API re-reads the account on every call and refuses a deleted account, a blocked account, a token issued before the last password change, or a token with a stale `tokenVersion`.
+**Sessions.** No auth library: the API is the only authority on who is signed in. On sign-in it sets two httpOnly cookies for the calling app: `tth_access_token`/`tth_refresh_token` for the site, and `tth_admin_access_token`/`tth_admin_refresh_token` for `apps/admin`, which sends `X-Client: admin`. The two pairs are separate, so the panel and the site hold different accounts at once. The web app asks `GET /auth/session` and follows the answer; it never decodes a token. The API re-reads the account on every call and refuses a deleted account, a blocked account, a token issued before the last password change, or a token with a stale `tokenVersion`.
 
 **Data model.** MongoDB collections use snake_case names pinned to each model. Soft delete (`isDeleted`) hides trashed members and articles via `pre("find")` middleware, and the blog model hides drafts unless a query opts in. Article counters (votes, comments, views) are updated with the write that causes them.
 
@@ -316,7 +318,7 @@ See [`Architecture.md`](./Architecture.md) for the full walkthrough.
 - **Cookie sessions.** `httpOnly`, `sameSite: Lax`, `secure` in production, one-year lifetime: the API, not the browser clock, decides when a session ends.
 - **Session revocation.** Bumping `tokenVersion` makes "sign out everywhere", a password change and a reset actually invalidate a stolen refresh token.
 - **Deny-by-default proxy.** The browser-to-API proxy is an allowlist; a same-origin check protects state-changing calls from cross-site form posts.
-- **Role checks in two places.** `proxy.ts` refuses `/admin` for a non-admin, and the API's `auth(...roles)` middleware refuses it again.
+- **Role checks in the admin app and the API.** `apps/admin`'s gate refuses its shell to a non-admin, and the API's `auth(...roles)` middleware refuses every admin call again.
 - **Rate limiting** on sign-in, signup and Google-start attempts, with a `TRUST_PROXY` flag that must be set correctly in production.
 - **Input validation** with Zod at every boundary; errors never leak internals.
 

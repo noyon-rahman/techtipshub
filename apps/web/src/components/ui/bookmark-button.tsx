@@ -28,7 +28,7 @@ const BookmarkButton = ({ blogId, slug, ...props }: IProps) => {
       <AuthenticationModal
         buttonContent={<FiBookmark className="size-[1rem]" />}
         redirect={slug ? `blogs/${slug}` : undefined}
-        aria-label="Bookmark this article — sign in first"
+        aria-label="Bookmark this article. Sign in first"
         {...props}
       />
     );

@@ -100,7 +100,7 @@ interface IProps {
 }
 
 /**
- * The boxed editor with its own toolbar: update page and the admin modal.
+ * The boxed editor with its own toolbar: update page and the edit screen.
  *
  * These callers already hold the content in form state, so the editor owns it
  * after mount and reports every change through `onChange`. Syncing back from

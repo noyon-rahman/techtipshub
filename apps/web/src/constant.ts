@@ -6,7 +6,6 @@ import { PROTECTED_AREAS, requiresSession } from "@/lib/blog-routes";
  * once with a prefix match instead of one line per page.
  */
 export const protectedRoutes = [
-  "^/admin",
   "^/login",
   "^/signup",
   "^/forget-password",

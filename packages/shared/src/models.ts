@@ -64,6 +64,14 @@ export interface IUser {
   __v: number;
 }
 
+/** A member row in the public people search. */
+export interface IPublicPerson {
+  _id: string;
+  fullName: string;
+  username: string;
+  profilePicture: string;
+}
+
 /**
  * The article as sent to a reader.
  *

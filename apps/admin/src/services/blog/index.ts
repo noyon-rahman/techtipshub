@@ -10,7 +10,7 @@ export const deleteCommentAsAdmin = async (commentId: string) => {
   }
 };
 
-/** GET /blogs — the public article list, used by moderation. */
+/** GET /blogs: the public article list, used by moderation. */
 export const getAllBlogs = async (
   params?: Record<string, string | undefined>,
 ) => {

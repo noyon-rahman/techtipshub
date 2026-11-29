@@ -1,14 +1,6 @@
-import { readMemberPage } from "@/services/admin/members";
 import {
-  blockUser,
-  deleteUserAccount,
-  deleteUsersInBulk,
   followUser,
-  getAllUsers,
   getUserFollowingStatus,
-  makeAdmin,
-  resendVerificationEmail,
-  unblockUser,
   unfollowUser,
   updateProfile,
   updateSocialLinks,
@@ -16,14 +8,8 @@ import {
 import { messageOf } from "@/lib/api-error";
 import type { TLegacyBody } from "@/lib/api-contract";
 import { TSocialLink } from "@/types";
-import type { IAdminMembersParams } from "@/types/admin.type";
 import type { IFollowResult } from "@techtipshub/shared";
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 
 /**
@@ -130,170 +116,6 @@ export const useFollowUser = () => useFollowWrite("follow", ["FOLLOW_USER"]);
 
 export const useUnfollowUser = () =>
   useFollowWrite("unfollow", ["UNFOLLOW_USER"]);
-
-// Params are part of the cache key: each page, search and filter combination
-// keeps its own entry. Callers that pass nothing still get the "first
-// response" shape other screens read (`["GET_ALL_USERS"]`).
-// `rows` and `meta` are the same answer already unpacked, so a table can page.
-export const useGetAllUsers = (params?: Record<string, unknown>) => {
-  const query = useQuery({
-    queryKey: params ? ["GET_ALL_USERS", params] : ["GET_ALL_USERS"],
-    queryFn: async () => await getAllUsers(params),
-    placeholderData: keepPreviousData,
-  });
-
-  const { rows, meta } = readMemberPage(
-    query.data,
-    params as IAdminMembersParams | undefined,
-  );
-
-  return { ...query, rows, meta };
-};
-
-export const useBlockUser = () => {
-  return useMutation<any, Error, string>({
-    mutationKey: ["BLOCK_USER"],
-    mutationFn: async (payload) => await blockUser(payload),
-    onSuccess: () => {
-      toast.success("User blocked successfully", {
-        id: "user-blocked",
-      });
-    },
-    onError: (error) => {
-      toast.error(error?.message || "Something went wrong!", {
-        id: "user-blocked-error",
-      });
-    },
-  });
-};
-
-export const useUnblockUser = () => {
-  return useMutation<any, Error, string>({
-    mutationKey: ["UNBLOCK_USER"],
-    mutationFn: async (payload) => await unblockUser(payload),
-    onSuccess: () => {
-      toast.success("User unblocked successfully", {
-        id: "user-unblocked",
-      });
-    },
-    onError: (error) => {
-      toast.error(error?.message || "Something went wrong!", {
-        id: "user-unblocked-error",
-      });
-    },
-  });
-};
-
-// make user to admin (admin only)
-export const useMakeAdmin = () => {
-  return useMutation<any, Error, string>({
-    mutationKey: ["USER_MAKE_ADMIN"],
-    mutationFn: async (userId) => await makeAdmin(userId),
-    onSuccess: (data) => {
-      if (!data?.success) {
-        toast.error(data?.message || "The member was not made an admin.", {
-          id: "user-make-admin",
-        });
-      }
-
-      if (data?.success) {
-        toast.success("Member is now an admin", {
-          id: "user-make-admin",
-        });
-      }
-    },
-  });
-};
-
-export const useResendVerificationEmail = () => {
-  return useMutation<any, Error, string>({
-    mutationKey: ["USER_RESEND_VERIFICATION"],
-    mutationFn: async (userId) => await resendVerificationEmail(userId),
-    onSuccess: (data) => {
-      if (!data?.success) {
-        toast.error(data?.message || "Verification email could not be sent.", {
-          id: "user-resend-verification",
-        });
-        return;
-      }
-
-      const email = data?.data?.email;
-      toast.success(
-        email
-          ? `Verification email sent to ${email}`
-          : "Verification email sent",
-        {
-          id: "user-resend-verification",
-        },
-      );
-    },
-    onError: (error) => {
-      toast.error(error?.message || "Verification email could not be sent.", {
-        id: "user-resend-verification",
-      });
-    },
-  });
-};
-
-// delete an user account (admin only)
-
-export const useDeleteUserAccount = () => {
-  return useMutation<any, Error, string>({
-    mutationKey: ["DELETE_USER_ACCOUNT"],
-    mutationFn: async (userId) => await deleteUserAccount(userId),
-    onSuccess: (data) => {
-      if (!data?.success) {
-        toast.error(data?.message || "The account was not deleted.", {
-          id: "delete-user-account",
-        });
-      }
-
-      if (data?.success) {
-        // The API sends no message on success, so saying nothing here would
-        // leave an empty toast.
-        toast.success("Account moved to Trash", {
-          id: "delete-user-account",
-        });
-      }
-    },
-  });
-};
-
-/**
- * Moves picked members to the trash in one press.
- *
- * Unlike the single delete, a failed request is an error rather than an
- * answer: the selection is all or nothing, and the admin needs the API's
- * reason (an admin account in the list) to see which row is in the way.
- */
-export const useDeleteUsersInBulk = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation<any, Error, string[]>({
-    mutationKey: ["DELETE_USERS_BULK"],
-    mutationFn: async (ids) => await deleteUsersInBulk(ids),
-    onSuccess: (data) => {
-      const deleted = Number(data?.data?.deleted ?? 0);
-      const skipped = Number(data?.data?.skipped ?? 0);
-
-      toast.success(
-        `${deleted} ${deleted === 1 ? "member" : "members"} moved to Trash${
-          skipped > 0 ? `. ${skipped} were already there.` : "."
-        }`,
-        { id: "delete-users-bulk" },
-      );
-
-      queryClient.invalidateQueries({ queryKey: ["GET_ALL_USERS"] });
-      queryClient.invalidateQueries({ queryKey: ["ADMIN_MEMBERS"] });
-      queryClient.invalidateQueries({ queryKey: ["TRASHED_USERS"] });
-      queryClient.invalidateQueries({ queryKey: ["ADMIN_TRASH_COUNTS"] });
-      queryClient.invalidateQueries({ queryKey: ["TRASHED_USER_COUNT"] });
-    },
-    onError: (error) => {
-      toast.error(error.message, { id: "delete-users-bulk" });
-    },
-  });
-};
 
 export const useUpdateProfile = () => {
   return useMutation<any, Error, FormData>({

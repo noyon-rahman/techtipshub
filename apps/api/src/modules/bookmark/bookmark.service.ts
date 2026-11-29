@@ -51,7 +51,7 @@ const getMyBookmarks = async (
     path: "post",
     model: "Post",
     select:
-      "title slug coverImage createdAt upVotes downVotes totalComments totalViews category author",
+      "title content slug coverImage createdAt upVotes downVotes totalComments totalViews category author",
     populate: [
       {
         path: "author",
@@ -81,7 +81,7 @@ const getUserBookmarks = async (
     path: "post",
     model: "Post",
     select:
-      "title slug coverImage createdAt upVotes downVotes totalComments totalViews category author",
+      "title content slug coverImage createdAt upVotes downVotes totalComments totalViews category author",
     populate: [
       {
         path: "author",

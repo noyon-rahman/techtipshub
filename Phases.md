@@ -42,12 +42,12 @@ one view.
 
 ## 5. Admin panel - done
 
-Thirteen screens, shared kit, role gating in the proxy and the API, activity log,
-trash for articles and members, member detail.
+Thirteen screens, shared kit, role gating in the admin app and the API, activity
+log, trash for articles and members, member detail.
 
-**Exit:** a non-admin cannot reach `/admin` or `/api/admin`; every destructive
-action confirms and states the effect on related data; each admin mutation lands
-in the log.
+**Exit:** a non-admin cannot reach the admin app's shell or `/api/v1/admin`;
+every destructive action confirms and states the effect on related data; each
+admin mutation lands in the log.
 
 ## 6. Newsletter - done
 

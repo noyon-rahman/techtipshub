@@ -52,7 +52,7 @@ const readStatus = (blogId: string) => {
  * Optimistic bookmark state for one article.
  *
  * `bookmarked` reflects presses before the API answers; it reverts on error.
- * `onToggle` is the press handler — call it from the button.
+ * `onToggle` is the press handler. Call it from the button.
  */
 export const useBookmarkState = (blogId: string) => {
   const [ready, setReady] = useState<{

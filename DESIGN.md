@@ -45,8 +45,8 @@ every border cool against the warm prose.
 Reason each is where it is:
 
 - **White page, warm admin.** The public site sits on white (`#FFFFFF`). The
-  admin shell keeps the earlier warm paper (`#FCFAF6`) through
-  `bg-admin-paper`, so its white cards still read as sheets on a desk.
+  admin app (`apps/admin`) keeps the earlier warm paper (`#FCFAF6`) through its
+  own theme token, so its white cards still read as sheets on a desk.
 
 - **Fill vs text split.** `#F2A93B` on paper is 1.9:1, fine behind dark ink and
   unusable as type. So text and hairline links use amber 700 (4.9:1 on paper,
@@ -166,7 +166,7 @@ everything else is a tool to narrow them.
 - Empty, filtered-to-nothing and failed-to-load are three different screens with
   three different next actions.
 
-## The newsletter (`/admin/newsletter`, and the signup blocks)
+## The newsletter (the admin app's issue screen, and the signup blocks)
 
 Two tabs, one rail entry: **Issues** and **Subscribers**. They sit together
 because the first question about a send is who is on the list and the second is

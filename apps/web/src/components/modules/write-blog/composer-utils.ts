@@ -1,9 +1,9 @@
 /**
  * Types and helpers for the blog composer.
  *
- * Everything here is presentation-independent: it turns a draft into the
- * `FormData` the API expects, validates it, and keeps a local copy so a
- * reload does not throw the draft away.
+ * Everything here is presentation-independent: it turns a draft into the JSON
+ * the API expects, validates it, and keeps a local copy so a reload does not
+ * throw the draft away.
  */
 
 import { ARTICLE_ACCESS, type TArticleAccess } from "@techtipshub/shared";
@@ -202,25 +202,6 @@ export const buildBlogJson = (
 });
 
 /**
- * Builds the multipart body for `POST /admin/blogs`.
- *
- * The admin composer still sends the cover as a file, because the admin
- * endpoints keep the multipart upload. `extra` carries the fields only the
- * admin create accepts: whose byline the article has and whether it goes live.
- */
-export const buildBlogPayload = (
-  values: BlogFormData,
-  coverImage: File | null,
-  extra?: Record<string, unknown>,
-) => {
-  const formData = new FormData();
-  if (coverImage) formData.append("image", coverImage);
-
-  formData.append("data", JSON.stringify(buildBlogJson(values, null, extra)));
-  return formData;
-};
-
-/**
  * Builds the JSON body for `PUT /blogs/:id`.
  *
  * An update that carries no URL leaves `coverImage` out, which is how the API
@@ -231,28 +212,6 @@ export const buildUpdateJson = (
   coverImageUrl?: string | null,
   extra?: Record<string, unknown>,
 ) => buildBlogJson(values, coverImageUrl, extra);
-
-/**
- * Builds the multipart body for `PUT /admin/blogs/:id`.
- *
- * Only the fields the update schema accepts: it is `.strict()`, so any other
- * key (an `id`, a `description`) fails the whole request with a 400.
- */
-export const buildUpdatePayload = (
-  values: BlogFormData,
-  coverImage: File | null,
-  extra?: Record<string, unknown>,
-) => {
-  const formData = new FormData();
-
-  formData.append("data", JSON.stringify(buildBlogJson(values, null, extra)));
-
-  // Appending the file is what tells the API to replace the stored cover;
-  // omitting it leaves the current one alone.
-  if (coverImage) formData.append("image", coverImage);
-
-  return formData;
-};
 
 /** Plain words in the body, for the live word count. */
 export const wordCount = (html: string) => {

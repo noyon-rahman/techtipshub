@@ -13,15 +13,6 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * The admin shell keeps the site's earlier warm paper while the public site
- * moved to a white page. The token is overridden in dark mode so the admin
- * frame keeps the same charcoal it had before.
- */
-.dark {
-  --color-admin-paper: #141315;
-}
-
-/*
  * Theme tokens that the HeroUI JS plugin does not emit for Tailwind v4.
  * Without these, `text-default-500`, `bg-default-50`, `primary-500`, etc.
  * would not be generated as utilities.
@@ -49,7 +40,6 @@
   --color-default: hsl(var(--heroui-default));
 
   --color-background: hsl(var(--heroui-background));
-  --color-admin-paper: #fcfaf6;
   --color-foreground: hsl(var(--heroui-foreground));
   --color-content-1: hsl(var(--heroui-content1));
   --color-content-2: hsl(var(--heroui-content2));

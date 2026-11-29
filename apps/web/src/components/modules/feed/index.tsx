@@ -30,6 +30,11 @@ interface IProps {
   sort?: "ranking" | "newest";
   /** The home feed: the three tabs, managed in the header. */
   tabbed?: boolean;
+  /**
+   * The list's own heading and description. `false` when the page supplies
+   * them above the list, as the search screen does.
+   */
+  showHeader?: boolean;
 }
 
 /** Articles fetched per scroll, and per first page. */
@@ -53,6 +58,7 @@ const FeedBlogs = ({
   searchTerm,
   sort,
   tabbed = false,
+  showHeader = true,
 }: IProps) => {
   const feedTabs = useFeedTab();
   const { user } = useUser();
@@ -239,14 +245,16 @@ const FeedBlogs = ({
         aria-label={tabbed ? heading : undefined}
         className="overflow-hidden rounded-[10px] border border-default/60 bg-content-1 dark:bg-background"
       >
-        <header className="border-b border-default/60 px-4 py-4 sm:px-5">
-          <h1 className="font-display text-2xl font-semibold leading-[1.15] tracking-[-0.01em]">
-            {heading}
-          </h1>
-          <p className="mt-1 text-sm leading-relaxed text-default-600">
-            {description}
-          </p>
-        </header>
+        {showHeader && (
+          <header className="border-b border-default/60 px-4 py-4 sm:px-5">
+            <h1 className="font-display text-2xl font-semibold leading-[1.15] tracking-[-0.01em]">
+              {heading}
+            </h1>
+            <p className="mt-1 text-sm leading-relaxed text-default-600">
+              {description}
+            </p>
+          </header>
+        )}
 
         {loading ? (
           <div className="divide-y divide-default/60">

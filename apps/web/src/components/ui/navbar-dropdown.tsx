@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  adminManageBlogsPath,
   manageBlogsPath,
   ownProfilePath,
   writeBlogPath,
@@ -25,7 +24,6 @@ import {
   HiOutlineArrowTopRightOnSquare,
   HiOutlinePencilSquare,
   HiOutlineQueueList,
-  HiOutlineSquares2X2,
   HiOutlineUserCircle,
 } from "react-icons/hi2";
 
@@ -43,13 +41,9 @@ interface IAccountLink {
  *
  * It repeats the account rail's two destinations on purpose: the menu is where
  * people look for "my articles" without leaving the page, and the rail is where
- * they go to work on them. Admins get their own list, since the account screens
- * are not their working surface.
+ * they go to work on them.
  */
-const accountLinks = (user: {
-  username: string;
-  role: string;
-}): IAccountLink[] => {
+const accountLinks = (): IAccountLink[] => {
   const profile: IAccountLink = {
     key: "profile",
     label: "Your profile",
@@ -57,26 +51,6 @@ const accountLinks = (user: {
     href: ownProfilePath,
     icon: <HiOutlineUserCircle />,
   };
-
-  if (user.role === "Admin") {
-    return [
-      {
-        key: "dashboard",
-        label: "Admin dashboard",
-        description: "Traffic, content and members",
-        href: "/admin/dashboard",
-        icon: <HiOutlineSquares2X2 />,
-      },
-      {
-        key: "admin-articles",
-        label: "All articles",
-        description: "Review, edit or remove",
-        href: adminManageBlogsPath,
-        icon: <HiOutlineQueueList />,
-      },
-      profile,
-    ];
-  }
 
   return [
     profile,
@@ -99,7 +73,7 @@ const NavarDropdown: React.FC = () => {
 
   const displayName = user.name || user.username;
   const initial = displayName.charAt(0).toUpperCase();
-  const links = accountLinks({ username: user.username, role: user.role });
+  const links = accountLinks();
 
   const handleLogoutUser = async () => {
     await logOutUser();

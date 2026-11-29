@@ -19,7 +19,9 @@ import {
 } from "./oauth-state";
 import {
   clearSessionCookies,
+  readAccessTokenCookie,
   readRefreshToken,
+  sessionAudience,
   setAccessTokenCookie,
   setSessionCookies,
 } from "./session-cookies";
@@ -57,7 +59,7 @@ const register = async (c: Context<TAppBindings>) => {
 const login = async (c: Context<TAppBindings>) => {
   const outcome = await authService.login(c.get("validatedBody"));
 
-  setSessionCookies(c, outcome);
+  setSessionCookies(c, outcome, sessionAudience(c));
 
   return sendResponse(c, httpStatus.OK, { data: { user: outcome.user } });
 };
@@ -110,7 +112,8 @@ const resetPassword = async (c: Context<TAppBindings>) => {
  * validation message about a missing field.
  */
 const generateNewAccessToken = async (c: Context<TAppBindings>) => {
-  const refreshToken = readRefreshToken(c);
+  const audience = sessionAudience(c);
+  const refreshToken = readRefreshToken(c, audience);
 
   if (!refreshToken) {
     throw new AppError(
@@ -122,7 +125,7 @@ const generateNewAccessToken = async (c: Context<TAppBindings>) => {
   const { accessToken, user } =
     await authService.generateNewAccessToken(refreshToken);
 
-  setAccessTokenCookie(c, accessToken);
+  setAccessTokenCookie(c, accessToken, audience);
 
   return sendResponse(c, httpStatus.OK, { data: { user } });
 };
@@ -136,14 +139,17 @@ const generateNewAccessToken = async (c: Context<TAppBindings>) => {
  * sent back as a cookie: the API is what renews a session, not the caller.
  */
 const readSession = async (c: Context<TAppBindings>) => {
-  const accessToken = c.req.header("authorization")?.split(" ")[1];
+  const audience = sessionAudience(c);
+  const accessToken =
+    c.req.header("authorization")?.split(" ")[1] ??
+    readAccessTokenCookie(c, audience);
   const session = await authService.readSession(
     accessToken,
-    readRefreshToken(c),
+    readRefreshToken(c, audience),
   );
 
   if (session.signedIn && "renewed" in session && session.renewed) {
-    setSessionCookies(c, session.renewed);
+    setSessionCookies(c, session.renewed, audience);
   }
 
   return sendResponse(c, httpStatus.OK, {
@@ -162,9 +168,10 @@ const readSession = async (c: Context<TAppBindings>) => {
  * can fail is one someone stays signed in through.
  */
 const logOut = async (c: Context<TAppBindings>) => {
-  await authService.logOut(readRefreshToken(c));
+  const audience = sessionAudience(c);
+  await authService.logOut(readRefreshToken(c, audience));
 
-  clearSessionCookies(c);
+  clearSessionCookies(c, audience);
 
   return sendResponse(c, httpStatus.OK, { data: { signedIn: false } });
 };

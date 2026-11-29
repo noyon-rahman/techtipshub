@@ -13,19 +13,6 @@ const PREVIEW_PARAM = "view";
 const PREVIEW_VALUE = "preview";
 
 /**
- * The admin shell is only rendered for a session the API says holds the Admin
- * role.
- */
-const isAdminPath = (pathname: string) =>
-  pathname === "/admin" || pathname.startsWith("/admin/");
-
-/**
- * The browser-side admin API (`src/app/api/admin/[...path]/route.ts`) spends
- * the session cookie, so it is held to the same Admin-role rule as the pages.
- */
-const isAdminApiPath = (pathname: string) => pathname.startsWith("/api/admin/");
-
-/**
  * Old addresses for the article editor and the account area.
  *
  * The composer, the editor and the profile screens have all moved over time:
@@ -56,20 +43,6 @@ const LEGACY_REDIRECTS: { prefix: string; to: (rest: string) => string }[] = [
   {
     prefix: "/profile/blogs/",
     to: (rest) => `/blogs/${rest}`,
-  },
-  // Admin screens used to live under /settings. Each old address lands on the
-  // screen that replaced it, so existing bookmarks and links keep working.
-  {
-    prefix: "/settings/admin/manage-blogs",
-    to: () => "/admin/manage-blogs",
-  },
-  {
-    prefix: "/settings/admin/manage-users",
-    to: () => "/admin/manage-users",
-  },
-  {
-    prefix: "/settings/admin/dashboard",
-    to: () => "/admin/dashboard",
   },
 ];
 
@@ -241,8 +214,7 @@ export async function proxy(request: NextRequest) {
 
   // 2. Pages open to everyone, and action requests, need no ruling: an action
   // re-checks the session in the server function that runs it.
-  const isRuled = isAdminPath(pathname) || isAdminApiPath(pathname);
-  if (!isRuled && (isAction || !requiresSession(pathname))) {
+  if (isAction || !requiresSession(pathname)) {
     return NextResponse.next();
   }
 
@@ -252,29 +224,9 @@ export async function proxy(request: NextRequest) {
   const response = NextResponse.next({ request });
   relayRenewedCookies(request, response);
 
-  if (session.signedIn) {
-    if (isAdminApiPath(pathname) && session.user.role !== "Admin") {
-      return NextResponse.json(
-        { error: { message: "Admin access required" } },
-        { status: 403 },
-      );
-    }
+  if (session.signedIn) return response;
 
-    if (isAdminPath(pathname) && session.user.role !== "Admin") {
-      return NextResponse.redirect(new URL("/", request.nextUrl));
-    }
-
-    return response;
-  }
-
-  if (isAdminApiPath(pathname)) {
-    return NextResponse.json(
-      { error: { message: "Not signed in" } },
-      { status: 401 },
-    );
-  }
-
-  // Still signed out: the account area and the article editor send the visitor
+  // Signed out: the account area and the article editor send the visitor
   // to log in and come back to exactly where they were.
   const url = request.nextUrl.clone();
   url.pathname = "/login";

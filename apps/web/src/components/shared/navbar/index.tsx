@@ -33,13 +33,16 @@ import NavbarSearchInput from "./navbar-search-input";
  *
  * Search is the one control that cannot leave: the palette is the site's
  * search, so on tablets it becomes an icon in the same slot as the desktop
- * field and opens the same palette.
+ * field and opens the same palette. The search page shares the feed action
+ * layout, because it already has the page's own search field, but the three
+ * feed lists stay on the feed itself.
  */
 export const Navbar = () => {
   const pathname = usePathname();
   const { user } = useUser();
   const [menuOpen, setMenuOpen] = useState(false);
-  const showFeedSwitch = pathname === "/";
+  const showFeedTabs = pathname === "/";
+  const showFeedActions = pathname === "/" || pathname === "/search";
 
   // A drawer left open must not survive a navigation it did not trigger: a
   // back gesture or a link inside the page would otherwise return the reader
@@ -111,9 +114,9 @@ export const Navbar = () => {
             </Link>
           </div>
 
-          {/* The reading pages carry the three lists in the centre; the
-              focused screens (auth, editor, account, legal) leave it empty. */}
-          {showFeedSwitch && (
+          {/* Only the feed carries the three lists in the centre; every other
+              screen leaves it empty. */}
+          {showFeedTabs && (
             <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 justify-center px-4 lg:flex">
               <nav aria-label="Feeds" className="pointer-events-auto">
                 <FeedTabsSwitch />
@@ -123,7 +126,7 @@ export const Navbar = () => {
 
           {/* Actions: consistent 36px (h-9) height on sm+, 44px tap targets on phones */}
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {!showFeedSwitch && (
+            {!showFeedActions && (
               <div className="hidden w-64 items-center lg:flex">
                 <NavbarSearchInput />
               </div>
@@ -131,7 +134,7 @@ export const Navbar = () => {
 
             <div
               className={
-                showFeedSwitch
+                showFeedActions
                   ? "flex items-center"
                   : "flex items-center lg:hidden"
               }
@@ -140,7 +143,7 @@ export const Navbar = () => {
             </div>
 
             {user ? (
-              showFeedSwitch ? (
+              showFeedActions ? (
                 <Link
                   href={writeBlogPath}
                   aria-label="Write a blog"

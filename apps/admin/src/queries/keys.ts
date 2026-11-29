@@ -4,7 +4,7 @@
  * Rules:
  *  - Every key starts with "admin" so invalidateQueries({ queryKey: ["admin"] })
  *    can flush the whole admin cache in one call.
- *  - `all()` returns the entity root — invalidating it clears every sub-query.
+ *  - `all()` returns the entity root: invalidating it clears every sub-query.
  *  - `list(params)` puts the full params object at the leaf, so params objects
  *    with the same values always hash to the same cache entry.
  */

@@ -13,8 +13,8 @@ import { FiArrowUpRight } from "react-icons/fi";
  *
  * The feed's card is capped and the rail is hidden below 1280px, so this is
  * where the rest of the taxonomy lives, on a phone as much as on a desktop.
- * It reads the same tag-cached list the feed does, so an admin's new category
- * shows up here without a deploy.
+ * It reads the same tag-cached list the feed does, so a new category shows up
+ * here without a deploy.
  *
  * Each row carries what the choice actually costs: how many articles sit behind
  * it, and a bar for its share of the busiest topic. A bare list of names makes

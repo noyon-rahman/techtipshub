@@ -65,9 +65,7 @@ const blogListUrl = (params?: Record<string, string | undefined>) => {
  * The blog list as page data: fetched on the server, cached, and tagged
  * `allBlogs` so a publish, edit or delete refreshes it.
  *
- * This is what a page that should be prerendered reads. `getAllBlogs` below is
- * the live version for the browser's infinite scroll, where a stale page would
- * be a bug.
+ * This is what a page that should be prerendered reads.
  */
 export const getBlogs = async (params?: Record<string, string | undefined>) => {
   try {
@@ -79,23 +77,6 @@ export const getBlogs = async (params?: Record<string, string | undefined>) => {
     return legacyResponse<unknown>(res);
   } catch (err: any) {
     return err?.response?.data;
-  }
-};
-
-export const getAllBlogs = async (
-  params?: Record<string, string | undefined>,
-) => {
-  try {
-    const res = await fetch(blogListUrl(params).toString(), {
-      cache: "no-cache",
-      next: {
-        tags: ["allBlogs"],
-      },
-    });
-
-    return legacyResponse<unknown>(res);
-  } catch (err: any) {
-    return err;
   }
 };
 
@@ -328,24 +309,6 @@ export const commentOnBlog = async (blogId: string, payload: FormData) => {
   }
 };
 
-export const deleteBlogByAdminUsingId = async (
-  blogId: string,
-  reason: string,
-) => {
-  try {
-    const res = await axiosInstance.delete(`/admin/blogs/${blogId}`, {
-      data: { reason },
-    });
-
-    updateTag("allBlogs");
-    refreshArticles();
-
-    return res.data;
-  } catch (err: any) {
-    return err?.response?.data;
-  }
-};
-
 export const deleteBlogByUserUsingId = async (blogId: string) => {
   try {
     const res = await axiosInstance.delete(`/blogs/${blogId}`);
@@ -378,36 +341,10 @@ export const updateBlogByUserUsingId = async (
   }
 };
 
-export const updateBlogByAdmin = async (blogId: string, payload: FormData) => {
-  try {
-    const res = await axiosInstance.put(`/admin/blogs/${blogId}`, payload);
-
-    updateTag("allBlogs");
-    refreshArticles();
-
-    return res.data;
-  } catch (err: any) {
-    return err?.response?.data;
-  }
-};
-
 // delete comment by logged in user (own comment, shared route)
 export const deleteCommentByUser = async (commentId: string) => {
   try {
     const res = await axiosInstance.delete(`/comments/${commentId}`);
-
-    refreshArticleComments();
-
-    return res.data;
-  } catch (err: any) {
-    return err?.response?.data;
-  }
-};
-
-// delete any comment as admin, from the moderation screens
-export const deleteCommentAsAdmin = async (commentId: string) => {
-  try {
-    const res = await axiosInstance.delete(`/admin/comments/${commentId}`);
 
     refreshArticleComments();
 

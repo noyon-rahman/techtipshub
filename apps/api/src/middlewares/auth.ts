@@ -6,7 +6,11 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import config from "../config";
 import { AppError } from "../errors";
 import type { TAppBindings } from "../interface/bindings";
-import { ACCESS_TOKEN_COOKIE } from "../modules/auth/session-cookies";
+import {
+  ACCESS_TOKEN_COOKIE,
+  ADMIN_ACCESS_TOKEN_COOKIE,
+  sessionAudience,
+} from "../modules/auth/session-cookies";
 import { TUserRole } from "../modules/user/user.interface";
 import User from "../modules/user/user.model";
 
@@ -22,10 +26,22 @@ import User from "../modules/user/user.model";
  * This does not open the API to another site. The cookie is `SameSite=Lax`, so
  * it is not sent on a cross-site POST, PUT, PATCH or DELETE, and CORS decides
  * which origins may read any answer at all.
+ *
+ * The admin app sends `X-Client: admin` and uses its own cookie pair, so the
+ * panel's session is never the site's session and the other way round. A token
+ * in the `Authorization` header still wins, because the site's server sends one.
  */
-const readAccessToken = (c: Context<TAppBindings>) =>
-  c.req.header("authorization")?.split(" ")[1] ??
-  getCookie(c, ACCESS_TOKEN_COOKIE);
+const readAccessToken = (c: Context<TAppBindings>) => {
+  const bearer = c.req.header("authorization")?.split(" ")[1];
+  if (bearer) return bearer;
+
+  return getCookie(
+    c,
+    sessionAudience(c) === "admin"
+      ? ADMIN_ACCESS_TOKEN_COOKIE
+      : ACCESS_TOKEN_COOKIE,
+  );
+};
 
 /**
  * Require a valid access token, optionally with one of `requiredRoles`.

@@ -2,7 +2,7 @@
 
 import { useCategoryList } from "@/hooks/category.hook";
 import { useMemo, useState } from "react";
-import { focusRing } from "@/components/modules/admin/kit/tau";
+import { focusRing } from "@/lib/focus-ring";
 
 /**
  * The categories a reader can pick from, as tick boxes.

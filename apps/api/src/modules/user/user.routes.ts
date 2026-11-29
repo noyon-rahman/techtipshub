@@ -78,6 +78,14 @@ userRouter.get(
 // link, and neither holds a session.
 userRouter.get("/username/current/:handle", userController.findCurrentHandle);
 
+// The search page's People tab. Open like the profiles it returns, and above
+// "/:username" so "search" is never read as a handle.
+userRouter.get(
+  "/search",
+  validate({ query: userValidationSchema.searchUsers }),
+  userController.searchUsers,
+);
+
 userRouter.get(
   "/my-followers",
   auth(USER_ROLE.USER),

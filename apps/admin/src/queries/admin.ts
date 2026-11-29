@@ -2,7 +2,7 @@
  * queryOptions factories shared between route loaders and hooks.
  *
  * A single source of truth means the loader's `ensureQueryData` and the
- * component's `useQuery` hit the same cache entry — no double-fetch and no
+ * component's `useQuery` hit the same cache entry: no double-fetch and no
  * stale-data mismatch when navigating back.
  *
  * Keys come from `./keys.ts`; import the key factory when you need to

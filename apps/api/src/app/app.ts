@@ -27,7 +27,12 @@ app.use(
     ],
     credentials: true,
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization", "X-Reset-Token"],
+    allowHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-Reset-Token",
+      "X-Client",
+    ],
   }),
 );
 

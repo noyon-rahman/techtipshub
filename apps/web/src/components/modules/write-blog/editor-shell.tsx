@@ -15,7 +15,6 @@ import { formatBlogDate } from "@/utils";
 import type { TArticleAccess } from "@techtipshub/shared";
 import {
   Button,
-  Input,
   Modal,
   ModalBody,
   ModalContent,
@@ -82,8 +81,6 @@ export const EditorShell = ({
   sidebar,
   footer,
   children,
-  barStickyClass,
-  railStickyClass,
 }: {
   onLeave: () => void;
   /** What leaving costs, said plainly: "My articles", "Close". */
@@ -102,10 +99,6 @@ export const EditorShell = ({
    */
   footer?: ReactNode;
   children: ReactNode;
-  /** Sticky offset under the surrounding shell's header, e.g. the admin bar. */
-  barStickyClass?: string;
-  /** Sticky offset of the publishing rail under that same header. */
-  railStickyClass?: string;
 }) => (
   <>
     <PageBar
@@ -114,7 +107,6 @@ export const EditorShell = ({
       eyebrow={eyebrow}
       status={status}
       actions={actions}
-      stickyClass={barStickyClass}
     />
 
     {/* The rail's sticky range: `top` clears the 3.5rem bar above it. There is
@@ -136,9 +128,7 @@ export const EditorShell = ({
           // page, which is what a sticky column without a height bound does.
           // `self-start` keeps the grid from stretching it to the piece's
           // height; `items-start` on the row does the same for other browsers.
-          className={`hidden self-start lg:block lg:sticky lg:top-[calc(var(--header-height)+3.5rem)] ${
-            railStickyClass ?? ""
-          }`}
+          className="hidden self-start lg:block lg:sticky lg:top-[calc(var(--header-height)+3.5rem)]"
         >
           {sidebar}
         </div>
@@ -384,15 +374,6 @@ interface IPublishingDetailsProps {
    * at page width.
    */
   placement?: "rail" | "page";
-  /** The stored address, when the screen lets the writer change it. */
-  slug?: string;
-  /** With `slug`, makes the address its own section above the panel. */
-  slugTitle?: string;
-  slugPrefix?: string;
-  onSlugChange?: (slug: string) => void;
-  slugError?: string;
-  /** What happens to the address when saved. The admin editor is blunter. */
-  slugHint?: string;
   categories: ICategory[];
   category: string;
   onCategoryChange: (category: string) => void;
@@ -534,12 +515,6 @@ const AccessField = ({
 export const PublishingDetails = ({
   idPrefix,
   placement = "page",
-  slug,
-  slugTitle,
-  slugPrefix,
-  onSlugChange,
-  slugError,
-  slugHint = "Lowercase letters, numbers and hyphens. Changing it moves the article.",
   categories,
   category,
   onCategoryChange,
@@ -571,44 +546,6 @@ export const PublishingDetails = ({
     ? `Still needed to publish: ${missing.join(" and ")}.`
     : null;
 
-  const address = onSlugChange ? (
-    <div>
-      {/* With `slugTitle` the heading above already names the field, so the
-          label is only there for the input's own accessibility. */}
-      <label
-        htmlFor={`${idPrefix}-slug`}
-        className={`tth-label mb-2.5 block ${slugTitle ? "sr-only" : ""}`}
-      >
-        {slugTitle ?? "Address"}
-      </label>
-      <Input
-        id={`${idPrefix}-slug`}
-        aria-label="Article address"
-        value={slug ?? ""}
-        onValueChange={onSlugChange}
-        variant="bordered"
-        radius="sm"
-        size="sm"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck="false"
-        startContent={
-          <span className="shrink-0 text-sm text-default-600">
-            {slugPrefix ?? "/blogs/"}
-          </span>
-        }
-        isInvalid={Boolean(slugError)}
-        errorMessage={slugError}
-        classNames={{ inputWrapper: "min-h-10" }}
-      />
-      {!slugError && (
-        <p className="mt-1.5 text-xs leading-relaxed text-default-600">
-          {slugHint}
-        </p>
-      )}
-    </div>
-  ) : null;
-
   /** One labelled section; the hairline above it is what separates the stack. */
   const section = (id: string, title: string, body: ReactNode) => (
     <section
@@ -621,12 +558,6 @@ export const PublishingDetails = ({
       {body}
     </section>
   );
-
-  // The address belongs to the stack when the panel owns it, so it uses the
-  // same hairline and spacing as every other section. When the screen gives it
-  // its own heading above the panel, it is that screen's block, not this one.
-  const addressSection =
-    address && !slugTitle ? section("address", "Address", address) : null;
 
   // The panel in the rail: a card surface with a hairline border. White on
   // paper in light theme, `content-1` on charcoal in dark. The border is the
@@ -656,8 +587,6 @@ export const PublishingDetails = ({
           {requirement}
         </p>
       )}
-
-      {addressSection}
 
       {section(
         "category",
@@ -715,29 +644,7 @@ export const PublishingDetails = ({
     </aside>
   );
 
-  // An address that lives in its own section, with its own heading, reads as
-  // the change it is: a different URL for something already published. It
-  // takes the panel surface too, so the rail is two matching blocks rather
-  // than a bare block over a card.
-  if (!slugTitle) return details;
-
-  return (
-    <div className="space-y-5">
-      <section
-        aria-labelledby={`${idPrefix}-address-title`}
-        className={`border-t border-default-200 pt-6 ${cardSurface}`}
-      >
-        <h2
-          id={`${idPrefix}-address-title`}
-          className="text-sm font-semibold text-foreground"
-        >
-          {slugTitle}
-        </h2>
-        <div className="mt-3">{address}</div>
-      </section>
-      {details}
-    </div>
-  );
+  return details;
 };
 
 /**

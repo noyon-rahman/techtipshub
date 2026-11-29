@@ -16,9 +16,12 @@ Conventions: [`Rules.md`](./Rules.md).
 - Hosted on Vercel. **The plan is Hobby, so cron jobs run daily at most.** That
   is why the newsletter sends in batches on an admin press, not on a timer
   (commit `b23dd58` removed the cron path). Do not reintroduce a short cron.
-- Auth is JWT in two httpOnly cookies set by the API (`tth_access_token`,
-  `tth_refresh_token`). The web app never decodes a token; it asks
-  `GET /auth/session`. `tokenVersion` on the user row is what revokes a session.
+- Auth is JWT in two httpOnly cookies set by the API. The site uses
+  `tth_access_token`/`tth_refresh_token`; `apps/admin` sends `X-Client: admin`
+  and uses its own `tth_admin_access_token`/`tth_admin_refresh_token` pair, so
+  the two apps hold separate sessions. The web app never decodes a token; it
+  asks `GET /auth/session`. `tokenVersion` on the user row is what revokes a
+  session, and it revokes every session on the account.
 - An article body is revealed to a browser without a session only when the
   author chose "Everyone"; the default and every older row is "Members only",
   where the body waits on the session and crawlers get the `?view=preview`
@@ -92,10 +95,10 @@ Conventions: [`Rules.md`](./Rules.md).
   by `pnpm migrate:username-onboarding`.
 - Profile: public view and edit in one page at `/profile`, social
   links, photo, followers and following lists.
-- Admin: all thirteen screens in `docs/admin-panel.md`, shared kit, activity log.
-  Bulk delete on all four lists that own removable rows (articles, members,
-  categories, comments) and on all four Trash tabs. Every bulk move is
-  reversible; only Trash erases for good.
+- Admin: all thirteen screens live in `apps/admin`, its own deployment, with
+  its own kit and activity log. `apps/web` has no admin routes, proxy, services,
+  hooks or components. See `apps/admin/README.md`. Bulk selection in the admin
+  app is still listed as not built there; the API's bulk routes remain.
 - Newsletter: signup blocks, the on/off switch on the profile page itself (no
   editor needed), issue builder, preview, test send,
   batched sending with per-recipient claims, unsubscribe links, Resend webhook
@@ -153,9 +156,9 @@ Things known to be wrong or unfinished, in the order they matter.
    the pages they refreshed. The fix is for the API to call the site's
    revalidation route with a shared secret when a publish commits, so every
    admin client gets it.
-9. **Ten admin screens are not ported.** `apps/admin` has the dashboard, the
-   articles list and the members list. The rest are listed with a port order in
-   `apps/admin/README.md`.
+9. **`apps/admin`'s README status was stale.** It said three screens existed and
+   listed ten as not built, but all thirteen are in `src/routes`. The README has
+   been corrected; keep it in step when a screen changes.
 
 ## Traps and hard-won notes
 
@@ -188,16 +191,16 @@ Things known to be wrong or unfinished, in the order they matter.
   through `filterDOMProps` with `omitEventNames` set to the Aria handlers, so a
   raw `onChange` is dropped rather than chained. Write through `onValueChange`
   and read through `value`; do not hand a `<textarea>` registration to it.
-- **The admin footer sits on the fold of a short page.** The admin column in
-  `(adminLayout)/layout.tsx` is `min-h-dvh` with a `flex-col` `main` that
-  grows, so the sign-off rule lands at the same height on every screen. Do not
-  wrap the admin pages in a full-height `div` or a second scroll container:
-  either one breaks the fill and the footer floats up again.
+- **The admin app's footer sits on the fold of a short page.** The admin shell's
+  column is `min-h-dvh` with a `flex-col` `main` that grows, so the sign-off
+  rule lands at the same height on every screen. Do not wrap the admin pages in
+  a full-height `div` or a second scroll container: either one breaks the fill
+  and the footer floats up again.
 - **Admin row menus portal to the body.** `ListFrame` clips its corners, so
   anything absolutely positioned inside a table row is cut off at the frame's
-  edge. `users-table/row-menu.tsx` places its panel with fixed coordinates and
-  flips up when the row is near the viewport bottom. Any new in-row popover in
-  an admin list needs the same treatment.
+  edge. The admin members table's row menu places its panel with fixed
+  coordinates and flips up when the row is near the viewport bottom. Any new
+  in-row popover in an admin list needs the same treatment.
 - **`pnpm test` is the gate.** It runs typecheck, the format and invariant
   checks, the list filter check, lint and both builds, and stops at the first
   failure. `pnpm test lint` runs one step. The invariants live in
@@ -263,13 +266,11 @@ Things known to be wrong or unfinished, in the order they matter.
   `{ allowVisibilityFilters: ["status"] }` (subscribers, inbox, members). A new
   admin list with a status tab needs that option, or the tab highlights and the
   rows never change.
-- **Admin list filters live in the URL.** Every admin list reads and writes its
-  tab, page, page size and search through `useAdminListParams`
-  (`hooks/use-admin-list-params.ts`, pure half in `lib/admin-list-params.ts`),
-  so a reload, a bookmark or a shared link returns the same view. Setters use
-  `router.replace`, not `push`. Params the schema does not declare (a
-  `?message=` deep link) are preserved. A screen using it must sit under a
-  `<Suspense>` boundary or the production build fails.
+- **Admin list filters live in the URL.** Every admin list in `apps/admin` reads
+  and writes its tab, page, page size and search through its own list-params
+  helpers, so a reload, a bookmark or a shared link returns the same view.
+  Setters replace the history entry rather than pushing a new one, and params
+  the schema does not declare (a `?message=` deep link) are preserved.
 - **Mongo filters live in model middleware.** `find`/`findOne` hide trashed rows
   and drafts unless the call passes `bypassMiddleware` / `includeDrafts`. A
   query that returns "nothing" is usually a missing option, not a missing row.
@@ -298,8 +299,7 @@ Things known to be wrong or unfinished, in the order they matter.
   and survives a new pick until the update is accepted. `use-cover-asset.ts`
   owns that rule. Draft storage keeps the `File` only, never a URL, because a
   reloaded asset was deleted when the last visit ended; a restored file uploads
-  again. The admin composer still sends multipart through `/admin/blogs`. A
-  closed tab can leave one orphaned asset; do not add a cron for it.
+  again. A closed tab can leave one orphaned asset; do not add a cron for it.
   `POST /uploads/signature` still exists in the API but nothing in the web app
   calls it, so it is off the proxy allow list.
 - **A delete is authorised by folder, not by owner.** `DELETE /uploads/asset`
@@ -446,6 +446,29 @@ Things known to be wrong or unfinished, in the order they matter.
 
 One line per meaningful change in state, with the phase it came from. This is
 the only history section here.
+
+- 2026-11-29: `/search` is a search screen, not a filtered feed. It has a
+  centred input and All/People/Articles/Categories filters in the centre
+  column, with people rows from the public `GET /users/search?q=` (name or
+  handle), category matches above the article list, and a centred empty state.
+  With no term it no longer renders the newest feed. The search page shares
+  the feed action layout (compact search, no second field); the Recent / For
+  you / Following tabs stay on `/` only.
+
+- 2026-11-29: The admin app has its own session cookies. `apps/admin` sends
+  `X-Client: admin` on every request; the API writes and reads
+  `tth_admin_access_token`/`tth_admin_refresh_token` for it, separate from the
+  site's pair. The panel and the public site can hold different accounts at
+  once. `auth()` picks the pair from the header and never falls back to the
+  other app's cookie.
+
+- 2026-11-29: Admin removed from `apps/web`. The site no longer renders
+  `/admin/*`, the `/api/admin` browser proxy, or any admin service, hook,
+  component or type. `toServiceError` moved to `lib/api-error.ts` and
+  `focusRing` to `lib/focus-ring.ts`, the only helpers member pages still used.
+  `apps/admin` is now the only admin surface; the site's account menu offers no
+  admin entry, `proxy.ts` no longer rules `/admin`, and `robots.ts` no longer
+  disallows it.
 
 - 2026-11-29: `apps/admin` added: the admin panel as its own app on its own
   origin, with no server and no proxy. React 19 on Vite, TanStack Router

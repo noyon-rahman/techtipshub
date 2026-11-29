@@ -2,18 +2,15 @@ import {
   commentOnBlog,
   createBlog,
   updateBlogByUserUsingId,
-  getAllBlogs,
   getVoteStatus,
   voteOnBlog,
-  deleteBlogByAdminUsingId,
   deleteBlogByUserUsingId,
-  updateBlogByAdmin,
   deleteCommentByUser,
   updateCommentByUser,
 } from "@/services/blog";
 import { messageOf } from "@/lib/api-error";
 import type { IVoteResult, TVoteType } from "@techtipshub/shared";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "@/lib/toast";
 
@@ -407,36 +404,6 @@ export const useCommentOnBlog = () => {
   });
 };
 
-// get all blogs (for admin only)
-// Params are part of the key, so each page and filter keeps its own entry.
-export const useGetAllBlogs = (params?: Record<string, string>) => {
-  return useQuery({
-    queryKey: params ? ["GET_ALL_BLOGS", params] : ["GET_ALL_BLOGS"],
-    queryFn: async () => await getAllBlogs(params),
-    placeholderData: (previous: unknown) => previous,
-  });
-};
-
-export const useDeleteBlogByAdminUsingId = () => {
-  return useMutation<any, Error, { blogId: string; reason: string }>({
-    mutationKey: ["DELETE_BLOG_BY_ADMIN"],
-    mutationFn: async ({ blogId, reason }) =>
-      await deleteBlogByAdminUsingId(blogId, reason),
-    onSuccess: (data) => {
-      if (!data?.success) {
-        toast.error(data?.message || "The article was not removed.", {
-          id: "delete-blog-by-admin",
-        });
-      }
-      if (data.success) {
-        toast.success("Article removed.", {
-          id: "delete-blog-by-admin",
-        });
-      }
-    },
-  });
-};
-
 export const useDeleteBlogByUserUsingId = () => {
   return useMutation<any, Error, string>({
     mutationKey: ["DELETE_BLOG_BY_USER"],
@@ -480,31 +447,6 @@ export const useUpdateBlogByUserUsingId = () => {
       toast.error(
         error.message || "The changes were not saved. Check your connection.",
         { id: "update-blog-by-user" },
-      );
-    },
-  });
-};
-
-export const useUpdateBlogByAdmin = () => {
-  return useMutation<any, Error, { blogId: string; payload: FormData }>({
-    mutationKey: ["UPDATE_BLOG_BY_ADMIN"],
-    mutationFn: async ({ blogId, payload }) =>
-      await updateBlogByAdmin(blogId, payload),
-    onSuccess: (data) => {
-      if (data?.success) {
-        toast.success(data?.message || "Changes saved", {
-          id: "update-blog-by-admin",
-        });
-        return;
-      }
-      toast.error(data?.message || "The changes were not saved.", {
-        id: "update-blog-by-admin",
-      });
-    },
-    onError: (error) => {
-      toast.error(
-        error.message || "The changes were not saved. Check your connection.",
-        { id: "update-blog-by-admin" },
       );
     },
   });

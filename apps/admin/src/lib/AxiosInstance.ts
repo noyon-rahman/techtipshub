@@ -10,13 +10,14 @@ import { notifyUnauthorized } from "@/lib/api";
  * error itself (the translated body on `response.data`). Keeping that contract
  * here lets the site's services and hooks run unchanged.
  *
- * The site sends admin calls through its own `/api/admin` handler to attach
- * the session; this app has no server, so the call goes straight to the API
- * with the session cookie (`withCredentials`).
+ * This app has no server, so the call goes straight to the API with the
+ * session cookie (`withCredentials`). `X-Client: admin` selects the admin
+ * cookie pair, which is separate from the public site's.
  */
 const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
+  headers: { "X-Client": "admin" },
 });
 
 axiosInstance.interceptors.response.use(

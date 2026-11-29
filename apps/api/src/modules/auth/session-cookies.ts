@@ -4,10 +4,15 @@ import config from "../../config";
 import type { TAppBindings } from "../../interface/bindings";
 
 /**
- * How this API stores a session: two httpOnly cookies.
+ * How this API stores a session: one httpOnly cookie pair per app.
  *
- * The browser never reads them. The access token is sent to the API as a
- * bearer token by this site's server, and the refresh token is only ever
+ * The site uses `tth_access_token`/`tth_refresh_token`; `apps/admin` sends
+ * `X-Client: admin` and uses `tth_admin_access_token`/`tth_admin_refresh_token`.
+ * That keeps the two apps' sessions apart, so the panel and the public site can
+ * be signed in as different accounts at once.
+ *
+ * The browser never reads any of them. The access token is sent to the API as
+ * a bearer token by the site's server, and the refresh token is only ever
  * exchanged at `/auth/refresh-token` and `/auth/logout`.
  *
  * The attribute rules live here and nowhere else, so a sign-in, a refresh and a
@@ -17,6 +22,32 @@ import type { TAppBindings } from "../../interface/bindings";
  */
 export const ACCESS_TOKEN_COOKIE = "tth_access_token";
 export const REFRESH_TOKEN_COOKIE = "tth_refresh_token";
+
+/**
+ * The admin app's own pair. The browser holds both apps' sessions at once, so
+ * signing into the panel cannot sign the reader into the site, or the other
+ * way round.
+ */
+export const ADMIN_ACCESS_TOKEN_COOKIE = "tth_admin_access_token";
+export const ADMIN_REFRESH_TOKEN_COOKIE = "tth_admin_refresh_token";
+
+export type TSessionAudience = "site" | "admin";
+
+/**
+ * Which app is calling. `apps/admin` sends `X-Client: admin` on every request.
+ * The header picks a cookie pair, never an identity: the token is still
+ * verified and its role checked by `auth()`.
+ */
+export const sessionAudience = (c: Context<TAppBindings>): TSessionAudience =>
+  c.req.header("x-client") === "admin" ? "admin" : "site";
+
+const cookieNames = (audience: TSessionAudience) =>
+  audience === "admin"
+    ? {
+        access: ADMIN_ACCESS_TOKEN_COOKIE,
+        refresh: ADMIN_REFRESH_TOKEN_COOKIE,
+      }
+    : { access: ACCESS_TOKEN_COOKIE, refresh: REFRESH_TOKEN_COOKIE };
 
 /**
  * Seconds, the longest a cookie may live. The tokens inside expire sooner;
@@ -37,25 +68,40 @@ const cookieOptions = () =>
 export const setSessionCookies = (
   c: Context<TAppBindings>,
   outcome: { accessToken: string; refreshToken: string },
+  audience: TSessionAudience = "site",
 ) => {
-  setCookie(c, ACCESS_TOKEN_COOKIE, outcome.accessToken, cookieOptions());
-  setCookie(c, REFRESH_TOKEN_COOKIE, outcome.refreshToken, cookieOptions());
+  const names = cookieNames(audience);
+  setCookie(c, names.access, outcome.accessToken, cookieOptions());
+  setCookie(c, names.refresh, outcome.refreshToken, cookieOptions());
 };
 
 /** Write only a renewed access token, leaving the refresh token as it is. */
 export const setAccessTokenCookie = (
   c: Context<TAppBindings>,
   accessToken: string,
-) => setCookie(c, ACCESS_TOKEN_COOKIE, accessToken, cookieOptions());
+  audience: TSessionAudience = "site",
+) => setCookie(c, cookieNames(audience).access, accessToken, cookieOptions());
 
 /**
- * Remove both cookies. A sign-out that only cleared the browser would leave a
- * copied refresh token usable, which is why the route also revokes.
+ * Remove both cookies for one app. A sign-out that only cleared the browser
+ * would leave a copied refresh token usable, which is why the route also
+ * revokes.
  */
-export const clearSessionCookies = (c: Context<TAppBindings>) => {
-  deleteCookie(c, ACCESS_TOKEN_COOKIE, { path: "/" });
-  deleteCookie(c, REFRESH_TOKEN_COOKIE, { path: "/" });
+export const clearSessionCookies = (
+  c: Context<TAppBindings>,
+  audience: TSessionAudience = "site",
+) => {
+  const names = cookieNames(audience);
+  deleteCookie(c, names.access, { path: "/" });
+  deleteCookie(c, names.refresh, { path: "/" });
 };
 
-export const readRefreshToken = (c: Context<TAppBindings>) =>
-  getCookie(c, REFRESH_TOKEN_COOKIE);
+export const readAccessTokenCookie = (
+  c: Context<TAppBindings>,
+  audience: TSessionAudience = "site",
+) => getCookie(c, cookieNames(audience).access);
+
+export const readRefreshToken = (
+  c: Context<TAppBindings>,
+  audience: TSessionAudience = "site",
+) => getCookie(c, cookieNames(audience).refresh);

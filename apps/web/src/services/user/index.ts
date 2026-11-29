@@ -7,7 +7,6 @@ import { publicProfilePath } from "@/lib/blog-routes";
 import axiosInstance from "@/lib/AxiosInstance";
 import { readReaderSession } from "@/lib/reader-session";
 import { getBlogs } from "@/services/blog";
-import { toServiceError } from "@/services/admin/shared";
 import { readReaderUsername } from "@/services/reader/interests";
 import { readUsernameState as readUsernameChangeState } from "@/services/reader/username";
 import type { IFollowResult, IUsernameChangeState } from "@techtipshub/shared";
@@ -149,45 +148,6 @@ export const getFollowingByUserId = async (userId: string) => {
   }
 };
 
-// get all users (admin only)
-// `GET /admin/users` is built on QueryBuilder, so it already understands `page`,
-// `limit`, `searchTerm`, `sort`, `role` and `status`. Forwarding them is what
-// lets the members table page through more than its first page.
-// Throws with the API's own message on failure so the table shows an error.
-export const getAllUsers = async (params?: Record<string, unknown>) => {
-  try {
-    const res = await axiosInstance.get("/admin/users", { params });
-
-    return res.data;
-  } catch (err: any) {
-    throw new Error(
-      err?.response?.data?.message || err?.message || "Members did not load.",
-    );
-  }
-};
-
-// block a user by user id (admin only)
-export const blockUser = async (userId: string) => {
-  try {
-    const res = await axiosInstance.patch(`/admin/users/${userId}/block`);
-
-    return res.data;
-  } catch (err: any) {
-    throw new Error(err.message);
-  }
-};
-
-// unblock a user by user id (admin only)
-export const unblockUser = async (userId: string) => {
-  try {
-    const res = await axiosInstance.patch(`/admin/users/${userId}/unblock`);
-
-    return res.data;
-  } catch (err: any) {
-    throw new Error(err.message);
-  }
-};
-
 export const updateProfile = async (payload: FormData) => {
   try {
     // Read before the save so the address the member is leaving is known: a
@@ -245,66 +205,3 @@ export const updateSocialLinks = async (payload: {
   }
 };
 
-// make user to admin (admin only)
-export const makeAdmin = async (id: string) => {
-  try {
-    const res = await axiosInstance.patch(`/admin/users/${id}/make-admin`);
-
-    return res?.data;
-  } catch (err: any) {
-    return err?.response?.data;
-  }
-};
-
-export const resendVerificationEmail = async (id: string) => {
-  try {
-    const res = await axiosInstance.post(
-      `/admin/users/${id}/resend-verification`,
-    );
-
-    return res?.data;
-  } catch (err: any) {
-    return err?.response?.data ?? { success: false, message: err?.message };
-  }
-};
-
-// delete an user account (admin only)
-export const deleteUserAccount = async (id: string) => {
-  try {
-    const res = await axiosInstance.delete(`/admin/users/${id}`);
-
-    return res?.data;
-  } catch (err: any) {
-    return err?.response?.data;
-  }
-};
-
-/**
- * `POST /admin/users/bulk-delete` (Admin). Moves the picked members to the
- * trash; one admin account refuses the whole selection.
- */
-export const deleteUsersInBulk = async (ids: string[]) => {
-  try {
-    const res = await axiosInstance.post("/admin/users/bulk-delete", { ids });
-
-    return res.data;
-  } catch (error) {
-    throw toServiceError(error, "The members could not be deleted.");
-  }
-};
-
-/**
- * `POST /admin/users/trash/permanent` (Admin). Erases trashed members for
- * good; one account that is not in the trash refuses the whole selection.
- */
-export const deleteUsersPermanentlyInBulk = async (ids: string[]) => {
-  try {
-    const res = await axiosInstance.post("/admin/users/trash/permanent", {
-      ids,
-    });
-
-    return res.data;
-  } catch (error) {
-    throw toServiceError(error, "The members could not be deleted for good.");
-  }
-};

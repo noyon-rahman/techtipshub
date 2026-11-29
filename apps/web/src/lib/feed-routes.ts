@@ -41,8 +41,44 @@ export const categoryPath = (name: string) => {
 /** Every category in one place, reachable from the feed's cards and links. */
 export const categoriesPath = "/categories";
 
+/** The search screen itself, with no term and no filter. */
+export const searchBasePath = "/search";
+
+/** The content a search can be narrowed to. */
+export const SEARCH_FILTERS = [
+  { value: "all", label: "All" },
+  { value: "people", label: "People" },
+  { value: "articles", label: "Articles" },
+  { value: "categories", label: "Categories" },
+] as const;
+
+export type TSearchFilter = (typeof SEARCH_FILTERS)[number]["value"];
+
+/** Any other value is the default, so a hand-edited URL cannot break the page. */
+export const searchFilterFrom = (value?: string | null): TSearchFilter =>
+  value === "people" || value === "articles" || value === "categories"
+    ? value
+    : "all";
+
+/** `/search` with the term and filter that produced it. */
+export const searchFilterPath = (
+  term?: string | null,
+  filter: TSearchFilter = "all",
+) => {
+  const params = new URLSearchParams();
+  const trimmed = term?.trim();
+
+  if (trimmed) params.set("q", trimmed);
+  if (filter !== "all") params.set("type", filter);
+
+  const query = params.toString();
+  return query ? `${searchBasePath}?${query}` : searchBasePath;
+};
+
 /** `/search?q=...`, or the feed when there is nothing to search for. */
 export const searchPath = (term?: string | null) => {
   const trimmed = term?.trim();
-  return trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : feedPath;
+  return trimmed
+    ? `${searchBasePath}?q=${encodeURIComponent(trimmed)}`
+    : feedPath;
 };
