@@ -1,5 +1,6 @@
 "use client";
 
+import ArticlePdfButton from "@/components/modules/blog/article-pdf-button";
 import BlogShare from "@/components/modules/blog/blog-share";
 import BookmarkButton from "@/components/ui/bookmark-button";
 import UpVoteButton from "@/components/ui/upvote-button";
@@ -201,6 +202,11 @@ const ArticleReadingBar = ({ blog }: { blog: IBlog }) => {
               iconOnly
               placement="bottom-end"
               triggerClassName="!size-9 !min-w-9 text-default-600"
+            />
+            <ArticlePdfButton
+              blog={blog}
+              iconOnly
+              className="hidden !size-9 !min-w-9 sm:inline-flex"
             />
           </div>
         </div>
