@@ -141,19 +141,38 @@ const AdminSidebar = () => {
     }
   };
 
-  const brand = (collapsed = false) => (
-    <Link
-      to="/dashboard"
-      className={`flex min-w-0 items-center gap-2.5 rounded-[6px] ${focusRing} ${
-        collapsed ? "justify-center" : ""
-      }`}
-      aria-label="TechTipsHub admin dashboard"
-    >
-      {/* The mark is the one amber fill at rest, here paired with a small
-          section switcher affordance so the rail reads as the panel's own
-          header rather than more nav. */}
-      <LogoMark size="md" className="shrink-0 text-primary-400" />
-      {!collapsed && (
+  const brand = (collapsed = false) => {
+    if (collapsed) {
+      return (
+        <button
+          type="button"
+          onClick={toggleRail}
+          aria-label="Expand navigation"
+          title="Expand navigation"
+          className={`group/brand relative flex items-center justify-center rounded-[6px] p-1 ${focusRing}`}
+        >
+          <LogoMark
+            size="md"
+            className="shrink-0 text-primary-400 transition-opacity group-hover/brand:opacity-0"
+          />
+          <TbLayoutSidebarLeftExpand
+            aria-hidden
+            className="absolute size-[18px] text-default-500 opacity-0 transition-opacity group-hover/brand:opacity-100"
+          />
+        </button>
+      );
+    }
+
+    return (
+      <Link
+        to="/dashboard"
+        className={`flex min-w-0 items-center gap-2.5 rounded-[6px] ${focusRing}`}
+        aria-label="TechTipsHub admin dashboard"
+      >
+        {/* The mark is the one amber fill at rest, here paired with a small
+            section switcher affordance so the rail reads as the panel's own
+            header rather than more nav. */}
+        <LogoMark size="md" className="shrink-0 text-primary-400" />
         <span className="flex min-w-0 flex-col leading-none">
           <span className="truncate font-[family-name:var(--type-editorial)] text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground">
             TechTipsHub
@@ -162,9 +181,9 @@ const AdminSidebar = () => {
             Admin panel
           </span>
         </span>
-      )}
-    </Link>
-  );
+      </Link>
+    );
+  };
 
   const searchTrigger = (collapsed: boolean, onBeforeOpen?: () => void) => (
     <div className={collapsed ? "px-2 pb-1 pt-2" : "px-3 pb-1 pt-2"}>
@@ -425,20 +444,6 @@ const AdminSidebar = () => {
         {accountSwitcher(isRailCollapsed)}
         {searchTrigger(isRailCollapsed)}
         {nav(isRailCollapsed)}
-
-        {isRailCollapsed && (
-          <div className="flex shrink-0 justify-center py-2">
-            <button
-              type="button"
-              onClick={toggleRail}
-              aria-pressed={isRailCollapsed}
-              className={`inline-flex size-10 items-center justify-center rounded-[6px] text-default-500 transition-colors hover:bg-default-100 hover:text-foreground ${focusRing}`}
-            >
-              <TbLayoutSidebarLeftExpand aria-hidden className="size-5" />
-              <span className="sr-only">Expand the navigation rail</span>
-            </button>
-          </div>
-        )}
       </aside>
     </>
   );
