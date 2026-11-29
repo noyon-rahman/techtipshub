@@ -1,5 +1,7 @@
 import { AdSlot, MemberAdSlot } from "@/components/adsense";
 import ArticleHeader from "@/components/modules/blog/article-header";
+import { ArticleEnhancer } from "@/components/modules/blog/article-outline";
+import ArticleReadingBar from "@/components/modules/blog/article-reading-bar";
 import ArticleState from "@/components/modules/blog/article-state";
 import {
   ArticleAuthor,
@@ -11,10 +13,12 @@ import { ArticleTags } from "@/components/modules/blog/article-tags";
 import BlogComments from "@/components/modules/blog/blog-comments";
 import LockedArticle from "@/components/modules/blog/locked-article";
 import MemberArticleBody from "@/components/modules/blog/member-article-body";
+import MoreFromAuthor from "@/components/modules/blog/more-from-author";
 import ReadingProgress from "@/components/modules/blog/reading-progress";
 import { splitAfterIntro } from "@/components/modules/blog/split-article-intro";
 import ArticleAccess from "@/components/modules/blog/article-access";
 import Container from "@/components/ui/container";
+import { NavbarTitle } from "@/components/shared/navbar/navbar-title";
 import { siteConfig } from "@/config/site";
 import {
   ARTICLE_PREVIEW_PARAM,
@@ -320,6 +324,10 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
         nothing.
       */}
       <ArticleEndMatter blog={clientBlog} />
+
+      {/* In the member half for the same reason as the end matter: a guest on
+          a members-only article has nothing yet to vote on or save. */}
+      <ArticleReadingBar blog={clientBlog} />
     </>
   );
   // The two columns are always in the document; CSS picks one from
@@ -341,12 +349,16 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
     <section className="pb-16">
       <ReadingProgress targetId="article-body" />
       <Container>
+        <NavbarTitle
+          title={`Post by ${author?.fullName || author?.username || "a member"}`}
+        />
         <article
           id="article-body"
           itemScope
           itemType="https://schema.org/BlogPosting"
           className="mx-auto max-w-read scroll-mt-20 pt-4 print:max-w-xl print:pt-0"
         >
+          <ArticleEnhancer rootId="article-body" />
           {/* Structured data: who wrote it, when, and what it is about. Search
               results and readers both get the byline from one place. */}
           <script
@@ -382,6 +394,7 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
           />
           <div id="article-start" className="scroll-mt-24">
             <ArticleHeader
+              blogId={_id}
               slug={routeSlug}
               title={title}
               author={author}
@@ -415,6 +428,8 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
 
           <ArticleAuthor author={author} isOwnArticle={isOwnArticle} />
 
+          <MoreFromAuthor author={author} currentId={_id} />
+
           {/* Multiplex is a recommendation grid: it belongs where the reader
               has finished and is choosing what to read next, not mid-article.
               It replaces the old display unit here; two ad blocks back to back
@@ -426,6 +441,7 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
           <div className="mt-14">
             <BlogComments
               blogId={_id}
+              authorId={author?._id}
               comments={comments}
               totalComments={totalComments ?? 0}
               redirectPath={`blogs/${routeSlug}`}

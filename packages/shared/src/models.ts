@@ -159,7 +159,8 @@ export interface ICommentUser {
   _id: string;
   fullName: string;
   username: string;
-  email: string;
+  /** Only on the admin's moderation list; the public thread leaves it out. */
+  email?: string;
   profilePicture: string;
 }
 
@@ -235,13 +236,32 @@ export interface IUsernameOnboardingState {
 
 export interface IComment {
   _id: string;
-  /** The API names the commented article `post`. */
-  post: ICommentBlog;
-  user: ICommentUser;
+  /**
+   * The API names the commented article `post`. The public thread sends the
+   * id only; the admin's moderation list sends the article.
+   */
+  post: ICommentBlog | string;
+  /** `null` once the commenter's account is gone. */
+  user: ICommentUser | null;
   content: string;
   images: string[];
+  /** The top-level comment a reply sits under; `null` on a top-level one. */
+  parent?: string | null;
+  /** Whose comment a reply answers. */
+  replyTo?: Pick<ICommentUser, "_id" | "fullName" | "username"> | null;
+  likes?: number;
+  replyCount?: number;
+  /** Set by an edit; likes and replies leave it alone. */
+  editedAt?: string | null;
   upVotes: number;
   downVotes: number;
   createdAt: string;
   updatedAt: string;
 }
+
+export interface ICommentLikeResult {
+  liked: boolean;
+  likes: number;
+}
+
+export type TCommentSort = "oldest" | "newest" | "top";

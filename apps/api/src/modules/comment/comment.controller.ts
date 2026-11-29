@@ -22,7 +22,11 @@ const deleteComment = async (c: Context<TAppBindings, string>) => {
 const updateComment = async (c: Context<TAppBindings, string>) => {
   const { id } = c.req.param() as TRouteParams;
 
-  const result = await commentService.updateComment(id, c.get("validatedBody"));
+  const result = await commentService.updateComment(
+    id,
+    c.get("validatedBody"),
+    c.get("user")?.email,
+  );
 
   return sendResponse(c, httpStatus.OK, { data: result });
 };
@@ -45,7 +49,31 @@ const getCounts = async (c: Context<TAppBindings>) => {
   return sendResponse(c, httpStatus.OK, { data: result });
 };
 
+const getReplies = async (c: Context<TAppBindings, string>) => {
+  const { id } = c.req.param() as TRouteParams;
+  const { result, meta } = await commentService.getReplies(id, c.req.query());
+
+  return sendResponse(c, httpStatus.OK, { data: result, meta });
+};
+
+const toggleLike = async (c: Context<TAppBindings, string>) => {
+  const { id } = c.req.param() as TRouteParams;
+  const result = await commentService.toggleLike(c.get("user"), id);
+
+  return sendResponse(c, httpStatus.OK, { data: result });
+};
+
+const getLikedIds = async (c: Context<TAppBindings, string>) => {
+  const { id } = c.req.param() as TRouteParams;
+  const result = await commentService.getLikedIds(c.get("user"), id);
+
+  return sendResponse(c, httpStatus.OK, { data: result });
+};
+
 export const commentController = {
+  getReplies,
+  toggleLike,
+  getLikedIds,
   deleteComment,
   updateComment,
   getAll,

@@ -392,6 +392,9 @@ importers:
       '@techtipshub/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@techtipshub/theme':
+        specifier: workspace:*
+        version: link:../../packages/theme
       '@techtipshub/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config

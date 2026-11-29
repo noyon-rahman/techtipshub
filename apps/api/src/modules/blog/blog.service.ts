@@ -8,10 +8,13 @@ import { sendEmail } from "../../utils";
 import type { TPaginationMeta } from "../../utils/sendResponse";
 import { adminLogService } from "../admin/admin-log.service";
 import Category from "../category/category.model";
-import { IComment } from "../comment/comment.interface";
+import { commentService } from "../comment/comment.service";
+import type { TCommentPayload } from "../comment/comment.service";
 import Comment from "../comment/comment.model";
+import CommentLike from "../comment/commentLike.model";
 import Follower from "../follower/follower.model";
 import User from "../user/user.model";
+import { streakService } from "../streak/streak.service";
 import { recordView, recomputeTotalViews } from "../view/view.service";
 import View from "../view/view.model";
 import Vote from "../vote/vote.model";
@@ -123,6 +126,15 @@ const create = async (
 
     await session.commitTransaction();
     await session.endSession();
+
+    // Publishing is using the site, so it counts today for the member who
+    // did it, under their own byline only. A failed streak write must not
+    // turn a successful publish into an error.
+    if (publish && author._id.toString() === user._id.toString()) {
+      await streakService
+        .recordActivity(author._id)
+        .catch((error) => console.error("Streak update failed:", error));
+    }
 
     return (
       await newBlog[0].populate({
@@ -762,108 +774,17 @@ const getVoteStatus = async (userData: JwtPayload, blogId: string) => {
   };
 };
 
-// comment on blog with transaction
-const commentOnBlog = async (
+// Comments live in the comment module; the blog routes only scope them.
+const commentOnBlog = (
   userData: JwtPayload,
   blogId: string,
-  payload: IComment,
-) => {
-  const session = await mongoose.startSession();
+  payload: TCommentPayload,
+) => commentService.createComment(userData, blogId, payload);
 
-  try {
-    session.startTransaction();
-
-    const currentLoggedInUser = await User.findOne({
-      email: userData.email,
-    }).session(session);
-
-    if (!currentLoggedInUser) {
-      throw new AppError(httpStatus.NOT_FOUND, "User not found");
-    }
-
-    const blog = await Blog.findById(blogId).session(session);
-    if (!blog || blog.status === "draft") {
-      throw new AppError(httpStatus.NOT_FOUND, "Blog not found");
-    }
-
-    const comment = await Comment.create(
-      [
-        {
-          ...payload,
-          user: currentLoggedInUser._id,
-          // "post" is the stored DB field on comments, not the concept name.
-          post: blog._id,
-        },
-      ],
-      { session },
-    );
-
-    // Keep the stored counter equal to the number of visible comments rather
-    // than incrementing blindly, so edits and removals can never drift it.
-    // The count must join the transaction, or the new comment is not visible to
-    // it and the counter is written back as zero.
-    blog.totalComments = await Comment.countDocuments({
-      // "post" is the stored DB field on comments, not the concept name.
-      post: blog._id,
-      isDeleted: { $ne: true },
-    }).session(session);
-    await blog.save({ session });
-
-    await session.commitTransaction();
-    session.endSession();
-
-    return await Comment.findById(comment[0]._id)
-      .populate({
-        path: "user",
-        select: "fullName email profilePicture",
-      })
-      .populate({
-        // "post" is the stored DB field on comments, not the concept name.
-        path: "post",
-        select: "title category slug",
-      });
-  } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
-    throw error;
-  }
-};
-
-// get all comments by blog id
-const getAllCommentsByBlogId = async (
+const getAllCommentsByBlogId = (
   blogId: string,
   query: Record<string, unknown>,
-) => {
-  const blog = await Blog.findById(blogId);
-  if (!blog || blog.status === "draft") {
-    throw new AppError(httpStatus.NOT_FOUND, "Blog not found");
-  }
-
-  // Only visible comments: a soft-deleted comment stays in the collection for
-  // moderation history, but it must not appear in the list or the count.
-  const commentQuery = new QueryBuilder(
-    Comment.find({
-      // "post" is the stored DB field on comments, not the concept name.
-      post: blog._id,
-      isDeleted: { $ne: true },
-    })
-      .populate("user")
-      .populate({
-        // "post" is the stored DB field on comments, not the concept name.
-        path: "post",
-      }),
-    query,
-  );
-
-  await commentQuery.filter();
-
-  commentQuery.sort().paginate().fields();
-
-  const result = await commentQuery.modelQuery;
-  const meta = await commentQuery.countTotal();
-
-  return { result, meta };
-};
+) => commentService.getThread(blogId, query);
 
 // get all blogs by user id
 const getAllBlogsByUserId = async (
@@ -998,6 +919,7 @@ const deleteBlogByUserUsingId = async (
     // delete associated comments, views, and votes
     // "post" is the stored DB field on these collections, not the concept name.
     await Comment.deleteMany({ post: blog._id }, { session });
+    await CommentLike.deleteMany({ post: blog._id }, { session });
     await View.deleteMany({ post: blog._id }, { session });
     await Vote.deleteMany({ post: blog._id }, { session });
     await Category.findByIdAndUpdate(
@@ -1447,6 +1369,7 @@ const deleteBlogPermanently = async (blogId: string, adminEmail?: string) => {
 
   await Promise.all([
     Comment.deleteMany({ post: raw._id }),
+    CommentLike.deleteMany({ post: raw._id }),
     View.deleteMany({ post: raw._id }),
     Vote.deleteMany({ post: raw._id }),
   ]);
@@ -1507,6 +1430,7 @@ const trashBlogRow = async (id: string, session: mongoose.ClientSession) => {
 
   // "post" is the stored DB field on these collections, not the concept name.
   await Comment.deleteMany({ post: raw._id }, { session });
+  await CommentLike.deleteMany({ post: raw._id }, { session });
   await View.deleteMany({ post: raw._id }, { session });
   await Vote.deleteMany({ post: raw._id }, { session });
   await Category.findByIdAndUpdate(
@@ -1591,6 +1515,7 @@ const deleteBlogsPermanently = async (ids: string[], adminEmail?: string) => {
 
   await Promise.all([
     Comment.deleteMany({ post: { $in: objectIds } }),
+    CommentLike.deleteMany({ post: { $in: objectIds } }),
     View.deleteMany({ post: { $in: objectIds } }),
     Vote.deleteMany({ post: { $in: objectIds } }),
   ]);

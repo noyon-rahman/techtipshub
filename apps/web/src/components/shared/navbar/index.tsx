@@ -12,9 +12,12 @@ import { FiGrid, FiHome, FiMenu, FiX } from "react-icons/fi";
 import { useUser } from "@/context/user.provider";
 import FeedTabsSwitch from "@/components/modules/feed/feed-tabs-switch";
 import { Logo } from "@/components/shared/logo";
+import Container from "@/components/ui/container";
 import LoginLogoutSwitch from "@/components/ui/login-logout-switch";
+import StreakButton from "@/components/modules/streak/streak-button";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
 import NavbarSearchInput from "./navbar-search-input";
+import { NavbarTitleBar, useNavbarTitle } from "./navbar-title";
 
 /**
  * The site header.
@@ -41,10 +44,25 @@ export const Navbar = () => {
   const pathname = usePathname();
   const { user } = useUser();
   const [menuOpen, setMenuOpen] = useState(false);
+  // An article and a member's public profile keep the feed's compact header
+  // actions: readers reach them from the feed. The composer and editor keep
+  // their own frame.
+  const isReadingPage =
+    Boolean(pathname?.startsWith("/users/")) ||
+    (Boolean(pathname?.startsWith("/blogs/")) &&
+      pathname !== writeBlogPath &&
+      !pathname?.endsWith("/edit"));
+  // The switch changes the feed list, so it lives on the feed alone. Reading
+  // pages carry their own title bar with a way back instead.
   const showFeedTabs = pathname === "/";
+  // A page that named itself (an article, a profile) gets a back arrow and its
+  // title where the feed switch sits on the feed.
+  const pageTitle = useNavbarTitle();
+  const showPageTitle = !showFeedTabs && pageTitle !== null;
   const showFeedActions =
     pathname === "/" ||
     pathname === "/search" ||
+    isReadingPage ||
     Boolean(pathname?.startsWith("/categories"));
 
   // A drawer left open must not survive a navigation it did not trigger: a
@@ -91,8 +109,11 @@ export const Navbar = () => {
     <>
       <header className="sticky top-0 z-50 border-b border-default/60 bg-content-1 dark:bg-background print:hidden">
         <div className="relative flex h-16 w-full items-center gap-4 px-4">
-          {/* Menu and brand */}
-          <div className="flex shrink-0 items-center">
+          {/* Menu and brand. Below lg a titled page shows its title here
+              instead of the brand: there is no width for both. */}
+          <div
+            className={`flex items-center ${showPageTitle ? "min-w-0 flex-1 lg:flex-none lg:shrink-0" : "shrink-0"}`}
+          >
             <button
               type="button"
               aria-expanded={menuOpen}
@@ -111,10 +132,16 @@ export const Navbar = () => {
             <Link
               href="/"
               aria-label="TechTipsHub home"
-              className="flex items-center rounded-[6px] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:order-1"
+              className={`items-center rounded-[6px] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:order-1 ${showPageTitle ? "hidden lg:flex" : "flex"}`}
             >
               <Logo size="md" wordClass="text-[1.0625rem] sm:text-lg" />
             </Link>
+
+            {showPageTitle && (
+              <div className="ml-1 min-w-0 flex-1 sm:order-3 lg:hidden">
+                <NavbarTitleBar {...pageTitle} />
+              </div>
+            )}
           </div>
 
           {/* Only the feed carries the three lists in the centre; every other
@@ -124,6 +151,25 @@ export const Navbar = () => {
               <nav aria-label="Feeds" className="pointer-events-auto">
                 <FeedTabsSwitch />
               </nav>
+            </div>
+          )}
+
+          {/* On wide screens the title sits on the reading column's own
+              edges. The overlay repeats the page frame (left rail, main
+              column with the page container, right rail; see MainShell and
+              the rails' widths), because the column is not centred on the
+              viewport: the two rails differ in width. */}
+          {showPageTitle && (
+            <div className="pointer-events-none absolute inset-0 hidden lg:flex">
+              <div aria-hidden className="w-60 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <Container>
+                  <div className="pointer-events-auto mx-auto flex h-16 max-w-read items-center">
+                    <NavbarTitleBar {...pageTitle} />
+                  </div>
+                </Container>
+              </div>
+              <div aria-hidden className="hidden w-72 shrink-0 xl:block" />
             </div>
           )}
 
@@ -169,6 +215,8 @@ export const Navbar = () => {
                 </Button>
               )
             ) : null}
+
+            {user && <StreakButton />}
 
             <LoginLogoutSwitch />
           </div>

@@ -863,6 +863,52 @@ const makeAdmin = async (id: string, adminEmail?: string) => {
 };
 
 /**
+ * Rewrite `totalFollowers` and `totalFollowing` for `userIds` from the follow
+ * rows themselves. The counters are stored for speed, so anything that deletes
+ * follow rows in bulk (trashing or erasing a member) calls this for the people
+ * on the other side of those rows, instead of trying to decrement each one.
+ */
+const recountFollowCounts = async (
+  userIds: mongoose.Types.ObjectId[],
+  session?: mongoose.ClientSession,
+) => {
+  for (const userId of userIds) {
+    const [followers, following] = await Promise.all([
+      Follower.countDocuments({ following: userId }).session(session ?? null),
+      Follower.countDocuments({ follower: userId }).session(session ?? null),
+    ]);
+
+    await User.updateOne(
+      { _id: userId },
+      { $set: { totalFollowers: followers, totalFollowing: following } },
+      { session },
+    );
+  }
+};
+
+/** Everyone on the other side of `userIds`' follow rows. */
+const followCounterparts = async (
+  userIds: mongoose.Types.ObjectId[],
+  session?: mongoose.ClientSession,
+) => {
+  const rows = await Follower.find({
+    $or: [{ follower: { $in: userIds } }, { following: { $in: userIds } }],
+  })
+    .select("follower following")
+    .session(session ?? null)
+    .lean();
+
+  const removed = new Set(userIds.map(String));
+  const others = new Map<string, mongoose.Types.ObjectId>();
+  for (const row of rows) {
+    for (const id of [row.follower, row.following]) {
+      if (!removed.has(String(id))) others.set(String(id), id);
+    }
+  }
+  return [...others.values()];
+};
+
+/**
  * Erase a member's footprint inside a caller's transaction: the articles and
  * the counters they were counted in, comments, views, votes and follows.
  *
@@ -917,8 +963,10 @@ const purgeMemberContent = async (
   }
   await Vote.deleteMany({ user: userId }, { session });
 
+  const counterparts = await followCounterparts([userId], session);
   await Follower.deleteMany({ follower: userId }, { session });
   await Follower.deleteMany({ following: userId }, { session });
+  await recountFollowCounts(counterparts, session);
 };
 
 const deleteUserAccount = async (id: string, adminEmail?: string) => {
@@ -1069,6 +1117,8 @@ const restoreUser = async (id: string, adminEmail?: string) => {
  * erased, for the log line.
  */
 const eraseTrashedMembers = async (objectIds: mongoose.Types.ObjectId[]) => {
+  const counterparts = await followCounterparts(objectIds);
+
   await Promise.all([
     Blog.deleteMany({ author: { $in: objectIds } }),
     Comment.deleteMany({ user: { $in: objectIds } }),
@@ -1087,6 +1137,7 @@ const eraseTrashedMembers = async (objectIds: mongoose.Types.ObjectId[]) => {
     .toArray();
 
   await User.deleteMany({ _id: { $in: objectIds } });
+  await recountFollowCounts(counterparts);
 
   return raws;
 };

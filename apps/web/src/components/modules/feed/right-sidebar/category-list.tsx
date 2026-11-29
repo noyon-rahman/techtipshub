@@ -91,7 +91,7 @@ export const CategoryRow = ({
             className="ml-[1.375rem] mt-1.5 block h-1 overflow-hidden rounded-full bg-default-100"
           >
             <span
-              className="block h-full rounded-full bg-primary/70"
+              className="block h-full rounded-full bg-default-400"
               style={{ width: `${Math.max(share, 5)}%` }}
             />
           </span>
@@ -130,7 +130,7 @@ const Categories = ({
 
   return (
     <section aria-labelledby="feed-categories-title">
-      <h2 id="feed-categories-title" className="text-sm font-semibold">
+      <h2 id="feed-categories-title" className="tth-label">
         Top categories
       </h2>
 

@@ -1,0 +1,211 @@
+/*
+ * Article typography shared by every place an article is drawn: headings and
+ * tables.
+ *
+ * `.tth-article` is the published article and the composer's preview, in both
+ * apps; `.tth-editor-content .tth-prose` is the editor while typing. Both apps
+ * import this file, so what a writer builds is what a reader gets.
+ */
+
+/* --------------------------------------------------------------------------
+   Headings: Fraunces (`--type-editorial`) at 600, the same sizes everywhere.
+   The editor's block spacing rule (`.tth-writing-surface ... > * + *`) is
+   stronger than a plain heading selector, so the editor's heading margins are
+   repeated with a selector that outranks it.
+   -------------------------------------------------------------------------- */
+
+.tth-article h1,
+.tth-article h2,
+.tth-article h3,
+.tth-article h4,
+.tth-editor-content .tth-prose h1,
+.tth-editor-content .tth-prose h2,
+.tth-editor-content .tth-prose h3,
+.tth-editor-content .tth-prose h4 {
+  font-family: var(--type-editorial);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.22;
+  color: var(--color-foreground);
+  text-wrap: balance;
+}
+
+.tth-article h1,
+.tth-editor-content .tth-prose h1 {
+  font-size: 1.6rem;
+}
+
+.tth-article h2,
+.tth-editor-content .tth-prose h2 {
+  font-size: 1.4rem;
+}
+
+.tth-article h3,
+.tth-editor-content .tth-prose h3 {
+  font-size: 1.2rem;
+}
+
+.tth-article h4,
+.tth-editor-content .tth-prose h4 {
+  font-size: 1.05rem;
+}
+
+.tth-article h1,
+.tth-writing-surface .tth-editor-content .tth-prose > h1 {
+  margin-top: 2.1em;
+}
+
+.tth-article h2,
+.tth-writing-surface .tth-editor-content .tth-prose > h2 {
+  margin-top: 2.2em;
+  margin-bottom: 0.45em;
+}
+
+.tth-article h3,
+.tth-writing-surface .tth-editor-content .tth-prose > h3 {
+  margin-top: 1.9em;
+  margin-bottom: 0.35em;
+}
+
+.tth-article h4,
+.tth-writing-surface .tth-editor-content .tth-prose > h4 {
+  margin-top: 1.6em;
+  margin-bottom: 0.25em;
+}
+
+/* --------------------------------------------------------------------------
+   Tables
+   -------------------------------------------------------------------------- */
+
+/*
+ * The saved HTML is Tiptap's: `<table><colgroup/><tbody>` with the header
+ * cells (`th`) in the first row of the body. There is no wrapper element to
+ * scroll, so the published table is its own scroll box (`display: block`) and
+ * its body lays out as the real table at full width. A table narrower than
+ * the column fills it; a wider one scrolls sideways inside its own frame
+ * rather than pushing the page wider. The editor keeps `display: table`: a
+ * block table cannot be edited.
+ *
+ * Shape follows DESIGN.md: hairlines rather than fills, a 10px radius because
+ * a table is a panel, the warm `content-2` only under the header row so it
+ * reads as the header without a heavy band.
+ */
+
+.tth-article table,
+.tth-editor-content .tth-prose table {
+  max-width: 100%;
+  border: 1px solid var(--color-default-200);
+  border-radius: 10px;
+  border-spacing: 0;
+  border-collapse: separate;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.tth-article table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 1.75em;
+  margin-bottom: 1.75em;
+}
+
+.tth-article table > thead,
+.tth-article table > tbody,
+.tth-article table > tfoot {
+  display: table;
+  width: 100%;
+  border-spacing: 0;
+}
+
+.tth-editor-content .tth-prose table {
+  display: table;
+  width: 100%;
+  table-layout: auto;
+  overflow: hidden;
+}
+
+.tth-article th,
+.tth-article td,
+.tth-editor-content .tth-prose th,
+.tth-editor-content .tth-prose td {
+  position: relative;
+  min-width: 7rem;
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--color-default-200);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+/* Column hairlines, so a row of short values still lines up by eye. */
+.tth-article th + th,
+.tth-article th + td,
+.tth-article td + td,
+.tth-article td + th,
+.tth-editor-content .tth-prose th + th,
+.tth-editor-content .tth-prose th + td,
+.tth-editor-content .tth-prose td + td,
+.tth-editor-content .tth-prose td + th {
+  border-left: 1px solid var(--color-default-200);
+}
+
+.tth-article tr:last-child > th,
+.tth-article tr:last-child > td,
+.tth-editor-content .tth-prose tr:last-child > th,
+.tth-editor-content .tth-prose tr:last-child > td {
+  border-bottom: 0;
+}
+
+.tth-article th,
+.tth-editor-content .tth-prose th {
+  background-color: var(--color-content-2);
+  color: var(--color-foreground);
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+.tth-article td,
+.tth-editor-content .tth-prose td {
+  color: var(--color-default-700);
+}
+
+.tth-article td strong,
+.tth-editor-content .tth-prose td strong {
+  color: var(--color-foreground);
+}
+
+/* A cell holds paragraphs; the article's paragraph spacing does not belong
+   inside one. */
+.tth-article th p,
+.tth-article td p,
+.tth-editor-content .tth-prose th p,
+.tth-editor-content .tth-prose td p {
+  margin: 0;
+}
+
+.tth-article th p + p,
+.tth-article td p + p,
+.tth-editor-content .tth-prose th p + p,
+.tth-editor-content .tth-prose td p + p {
+  margin-top: 0.5em;
+}
+
+/* Tiptap marks the cells a selection covers. */
+.tth-editor-content .tth-prose .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.tth-article table::-webkit-scrollbar {
+  height: 0.375rem;
+}
+
+.tth-article table::-webkit-scrollbar-thumb {
+  background: var(--color-default-300);
+  border-radius: 9999px;
+}

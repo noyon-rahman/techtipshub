@@ -28,6 +28,30 @@ const commentSchema = new Schema<IComment>(
         type: String,
       },
     ],
+    parent: {
+      type: Schema.ObjectId,
+      ref: "Comment",
+      default: null,
+    },
+    replyTo: {
+      type: Schema.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    likes: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    replyCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    editedAt: {
+      type: Date,
+      default: null,
+    },
     upVotes: {
       type: Number,
       default: 0,
@@ -47,6 +71,11 @@ const commentSchema = new Schema<IComment>(
     },
   },
 );
+
+// The article thread reads top-level comments by article, and a thread's
+// replies by root, both in time order.
+commentSchema.index({ post: 1, parent: 1, createdAt: 1 });
+commentSchema.index({ parent: 1, createdAt: 1 });
 
 commentSchema.pre("find", function (next) {
   // The trash list is the one caller that has to see removed rows.

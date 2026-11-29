@@ -1,5 +1,6 @@
 import { AdSlot } from "@/components/adsense";
 import ProfileHeader from "@/components/modules/profile/profile-header";
+import { NavbarTitle } from "@/components/shared/navbar/navbar-title";
 import ProfileArticleList from "@/components/modules/profile/profile-article-list";
 import ButtonLink from "@/components/ui/button-link";
 import Container from "@/components/ui/container";
@@ -133,10 +134,17 @@ const GetUserByIdPage = async ({ params }: Props) => {
     ? Number(blogsData?.meta?.total)
     : blogs.length;
 
+  const displayName = user.fullName || user.username || handle;
+
   return (
     <section className="py-10 lg:py-14">
       <Container>
         <div className="mx-auto w-full max-w-read">
+          <NavbarTitle
+            title={displayName}
+            verified={Boolean(user.isVerified)}
+            subtitle={`${totalBlogs.toLocaleString()} ${totalBlogs === 1 ? "article" : "articles"}`}
+          />
           <ProfileHeader
             user={user}
             blogCount={totalBlogs}

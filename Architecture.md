@@ -123,7 +123,7 @@ section.
 | --- | --- |
 | App wiring, CORS, DB connect per request | `app/app.ts`, `main.ts`, `server.ts` |
 | Route tree, mounted under `/api/v1` | `routes/index.ts` |
-| Modules | `modules/{auth,user,blog,category,comment,contact,follower,metrics,newsletter,view,vote,admin}` |
+| Modules | `modules/{auth,user,blog,category,comment,contact,follower,metrics,newsletter,streak,view,vote,admin}` |
 | Middleware | `middlewares/{auth,optionalAuth,validate,withUploads,rateLimit}.ts` |
 | Parsed, boot-checked env | `config/env.ts` (zod; bad value stops the boot) |
 | Error model | `errors/*`, `app/errorHandler.ts` |
@@ -156,13 +156,15 @@ their stored spelling, because documents already hold them.
 | `username_history` | `UsernameHistory` | one row per handle a member gave up: `username` (unique), `userId`, `reservedUntil` (a year on). Kept apart from the user so a deleted account and another member both block a claim |
 | `posts` | `Blog` (model named `Post`) | author, title, unique slug, contentType, content, cover, category, images, tags, `status` `draft`/`published`, `publishedAt`, counters for votes/comments/views, `isDeleted`, `createdBy` when an admin wrote it |
 | `categories` | `Category` | slug and name, soft delete `isDeleted`; an admin adds them from the panel, a signed-in member can add one from the composer (`POST /categories`) |
-| `comments` | `Comment` | on an article, optional images, counted on the article |
+| `comments` | `Comment` | on an article, optional images, counted on the article (replies included). Threads are one level deep: a reply stores its top-level comment in `parent` and the member it answers in `replyTo`; a reply to a reply files under the same root. `replyCount` and `likes` are recounted on every write, `editedAt` is set only by an edit. Deleting a top-level comment trashes its replies |
+| `comment_likes` | `CommentLike` | one per member per comment (unique index), with the article id so `GET /blogs/:id/comments/liked` answers in one query |
 | `votes` | `Vote` | one per member per article, `upvote`/`downvote` |
 | `followers` | `Follower` | follower to following, one row per pair |
 | `views` | `View` | one per reader per article, guest id or member id |
 | `contacts` | `Contact` | contact form, status `new`/`read`/`archived` |
 | `newsletter_subscribers` | `NewsletterSubscriber` | status `active`/`unsubscribed`/`bounced`/`complained`, `suppressedAt`, source |
 | `newsletter_campaigns` | `NewsletterCampaign` | status `draft`/`sending`/`sent`, frozen article copies, frozen `recipients[]` |
+| `streaks` | `Streak` | one per member: `runs[]` of `{start, end, rewardedThrough}` as `YYYY-MM-DD` on the member's calendar, `restoredDays[]`, `best`, `points`, `restores`, `timezone` (from the browser). Saved with optimistic concurrency so two publishes cannot both write |
 | `admin_logs` | `AdminLog` | who did what, never throws when the write fails |
 | `payments` | `Payment` | stored receipts from the older billing build; no route writes them, the site takes no payments |
 | `subscriptions` | `Subscription` | stored membership periods from the same build; no route writes them |
@@ -239,6 +241,30 @@ app never re-sorts a page; it asks for `sort` and renders what comes back.
 - `meta.reason` is `personalized` only when the page actually matched one of the
   reader's interests, else `engagement`. The feed's reason line reads it, so a
   page never claims a personalization it did not do.
+
+## Daily streak
+
+A day counts when a signed-in member uses the site that day. The header's
+streak button checks in on every page load (`POST /streak/me/check-in`), and
+only the day's first check-in writes. A publish under the member's own byline
+also counts, for pages without the header. Days are dates on the member's
+calendar, in the timezone the browser sends with the check-in, so "today" is
+the member's today, not the server's.
+
+| Rule | Where |
+| --- | --- |
+| Points per day, restore window, milestones and ranks | `packages/shared/src/streak.ts`, read by both apps |
+| Count today on a visit, remember the timezone | `POST /streak/me/check-in` `{ tz }` |
+| Count today after a publish | `streakService.recordActivity`, called from `blogService.create` after commit |
+| Read the streak without counting | `GET /streak/me` |
+| Spend a restore on a missed day | `POST /streak/me/restore` `{ date }` |
+
+A restore fills a missed day from the last six, after the member's first
+counted day and touching a counted day, so it always mends a break. Restored
+days earn no points. A milestone reward is paid once per run; when a restore
+joins two runs, the joined run keeps the higher of their paid marks, so nothing
+is paid twice. Only the two ends of each run are stored, so a long streak costs
+one row and the history is trimmed to the recent runs.
 
 ## Contracts
 

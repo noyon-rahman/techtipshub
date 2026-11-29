@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@techtipshub/theme/tokens.css";
+@import "@techtipshub/theme/article.css";
 
 @config "../../tailwind.config.cjs";
 
