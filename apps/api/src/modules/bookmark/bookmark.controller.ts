@@ -34,9 +34,15 @@ const getUserBookmarks = async (c: Context<TAppBindings>) => {
   return sendResponse(c, httpStatus.OK, { data: result, meta });
 };
 
+const getAllBookmarks = async (c: Context<TAppBindings>) => {
+  const { result, meta } = await bookmarkService.getAllBookmarks(c.req.query());
+  return sendResponse(c, httpStatus.OK, { data: result, meta });
+};
+
 export const bookmarkController = {
   toggle,
   getStatus,
   getMyBookmarks,
   getUserBookmarks,
+  getAllBookmarks,
 };

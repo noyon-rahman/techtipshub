@@ -193,6 +193,44 @@ export interface TAdminCommentCounts {
   last7d: number;
 }
 
+export interface TAdminBookmarkUser {
+  _id: string;
+  fullName?: string;
+  username?: string;
+  email?: string;
+  profilePicture?: string;
+}
+
+export interface TAdminBookmarkPost {
+  _id: string;
+  title?: string;
+  slug?: string;
+  coverImage?: string;
+  createdAt?: string;
+  category?: { name?: string; slug?: string };
+  author?: { fullName?: string; username?: string };
+}
+
+/**
+ * One saved article as `/admin/bookmarks` returns it. The two references are
+ * optional because a removed account or article can leave a bookmark pointing
+ * at nothing, and the screen says so instead of failing the row.
+ */
+export interface TAdminBookmark {
+  _id: string;
+  createdAt: string;
+  user?: TAdminBookmarkUser | null;
+  post?: TAdminBookmarkPost | null;
+}
+
+/** The bookmarks list takes two member ids on top of the shared list params. */
+export interface IAdminBookmarksParams extends IAdminListParams {
+  /** The member who saved the bookmark. */
+  user?: string;
+  /** The member who wrote the saved article. */
+  author?: string;
+}
+
 export interface TAdminLogActor {
   _id: string;
   fullName: string;

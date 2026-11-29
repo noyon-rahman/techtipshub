@@ -447,6 +447,12 @@ Things known to be wrong or unfinished, in the order they matter.
 One line per meaningful change in state, with the phase it came from. This is
 the only history section here.
 
+- 2026-11-29: The admin app has a Bookmarks screen under Content. The new
+  `GET /admin/bookmarks` pages every saved article with the member who saved
+  it; the screen opens either side, searches member name, username, email,
+  article title and slug, and filters by the member who saved the bookmark or
+  by the article's author. The member detail keeps its own bookmark section.
+
 - 2026-11-29: The feed tabs no longer flash Recent before the stored tab on
   reload. The store sets `skipHydration` and `FeedTabProvider` rehydrates after
   mount and exposes `ready`; both switches draw no active pill until it is true,

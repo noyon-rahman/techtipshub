@@ -37,9 +37,9 @@ is there already. A new production origin is a code change.
 | URL state | `src/lib/search.ts` (one zod schema per list) |
 | HTTP | `src/lib/api.ts` (envelope unwrapped once, `ApiError` for failures) |
 
-All thirteen screens are built end to end: dashboard, analytics, articles
-(list, composer and editor), categories, comments, trash, members (list and
-detail), newsletter, messages, moderation, activity log and profile.
+All fourteen screens are built end to end: dashboard, analytics, articles
+(list, composer and editor), categories, bookmarks, comments, trash, members
+(list and detail), newsletter, messages, moderation, activity log and profile.
 
 The rail only lists screens that exist. A link to a missing page is a dead
 control.

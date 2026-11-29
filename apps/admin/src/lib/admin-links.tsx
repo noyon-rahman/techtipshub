@@ -8,6 +8,7 @@ import {
   MdOutlineFactCheck,
 } from "react-icons/md";
 import {
+  PiBookmarkSimple,
   PiChartLineUp,
   PiChatsCircle,
   PiEnvelopeSimple,
@@ -82,6 +83,14 @@ export const adminLinks: ILink[] = [
     href: "/categories",
     description: "Group articles by topic",
     icon: <MdOutlineCategory />,
+    group: "Content",
+  },
+  {
+    id: "bookmarks",
+    label: "Bookmarks",
+    href: "/bookmarks",
+    description: "Articles members have saved",
+    icon: <PiBookmarkSimple />,
     group: "Content",
   },
   {

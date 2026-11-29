@@ -27,11 +27,13 @@ export const trashKeys = {
   userCount: () => [...trashKeys.all(), "user-count"] as const,
   blogs: {
     all: () => [...trashKeys.all(), "blogs"] as const,
-    list: (params: object) => [...trashKeys.blogs.all(), "list", params] as const,
+    list: (params: object) =>
+      [...trashKeys.blogs.all(), "list", params] as const,
   },
   members: {
     all: () => [...trashKeys.all(), "members"] as const,
-    list: (params: object) => [...trashKeys.members.all(), "list", params] as const,
+    list: (params: object) =>
+      [...trashKeys.members.all(), "list", params] as const,
   },
   comments: {
     all: () => [...trashKeys.all(), "comments"] as const,
@@ -52,6 +54,12 @@ export const memberKeys = {
   following: (id: string) => [...memberKeys.detail(id), "following"] as const,
   articles: (id: string) => [...memberKeys.detail(id), "articles"] as const,
   bookmarks: (id: string) => [...memberKeys.detail(id), "bookmarks"] as const,
+};
+
+export const bookmarkKeys = {
+  all: () => ["admin", "bookmarks"] as const,
+  lists: () => [...bookmarkKeys.all(), "list"] as const,
+  list: (params: object) => [...bookmarkKeys.lists(), params] as const,
 };
 
 export const commentKeys = {
@@ -97,6 +105,5 @@ export const newsletterKeys = {
 
 export const activityKeys = {
   all: () => ["admin", "activity"] as const,
-  logs: (limit?: number) =>
-    [...activityKeys.all(), "logs", { limit }] as const,
+  logs: (limit?: number) => [...activityKeys.all(), "logs", { limit }] as const,
 };

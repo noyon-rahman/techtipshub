@@ -16,6 +16,7 @@ import { Route as ShellIndexRouteImport } from './routes/_shell/index'
 import { Route as ShellActivityRouteImport } from './routes/_shell/activity'
 import { Route as ShellAnalyticsRouteImport } from './routes/_shell/analytics'
 import { Route as ShellArticlesRouteImport } from './routes/_shell/articles'
+import { Route as ShellBookmarksRouteImport } from './routes/_shell/bookmarks'
 import { Route as ShellCategoriesRouteImport } from './routes/_shell/categories'
 import { Route as ShellCommentsRouteImport } from './routes/_shell/comments'
 import { Route as ShellDashboardRouteImport } from './routes/_shell/dashboard'
@@ -61,6 +62,11 @@ const ShellAnalyticsRoute = ShellAnalyticsRouteImport.update({
 const ShellArticlesRoute = ShellArticlesRouteImport.update({
   id: '/articles',
   path: '/articles',
+  getParentRoute: () => ShellRouteRoute,
+} as any)
+const ShellBookmarksRoute = ShellBookmarksRouteImport.update({
+  id: '/bookmarks',
+  path: '/bookmarks',
   getParentRoute: () => ShellRouteRoute,
 } as any)
 const ShellCategoriesRoute = ShellCategoriesRouteImport.update({
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/activity': typeof ShellActivityRoute
   '/analytics': typeof ShellAnalyticsRoute
   '/articles': typeof ShellArticlesRoute
+  '/bookmarks': typeof ShellBookmarksRoute
   '/categories': typeof ShellCategoriesRoute
   '/comments': typeof ShellCommentsRoute
   '/dashboard': typeof ShellDashboardRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/activity': typeof ShellActivityRoute
   '/analytics': typeof ShellAnalyticsRoute
   '/articles': typeof ShellArticlesRoute
+  '/bookmarks': typeof ShellBookmarksRoute
   '/categories': typeof ShellCategoriesRoute
   '/comments': typeof ShellCommentsRoute
   '/dashboard': typeof ShellDashboardRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/_shell/activity': typeof ShellActivityRoute
   '/_shell/analytics': typeof ShellAnalyticsRoute
   '/_shell/articles': typeof ShellArticlesRoute
+  '/_shell/bookmarks': typeof ShellBookmarksRoute
   '/_shell/categories': typeof ShellCategoriesRoute
   '/_shell/comments': typeof ShellCommentsRoute
   '/_shell/dashboard': typeof ShellDashboardRoute
@@ -195,6 +204,7 @@ export interface FileRouteTypes {
     | '/activity'
     | '/analytics'
     | '/articles'
+    | '/bookmarks'
     | '/categories'
     | '/comments'
     | '/dashboard'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/activity'
     | '/analytics'
     | '/articles'
+    | '/bookmarks'
     | '/categories'
     | '/comments'
     | '/dashboard'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/_shell/activity'
     | '/_shell/analytics'
     | '/_shell/articles'
+    | '/_shell/bookmarks'
     | '/_shell/categories'
     | '/_shell/comments'
     | '/_shell/dashboard'
@@ -305,6 +317,13 @@ declare module '@tanstack/react-router' {
       path: '/articles'
       fullPath: '/articles'
       preLoaderRoute: typeof ShellArticlesRouteImport
+      parentRoute: typeof ShellRouteRoute
+    }
+    '/_shell/bookmarks': {
+      id: '/_shell/bookmarks'
+      path: '/bookmarks'
+      fullPath: '/bookmarks'
+      preLoaderRoute: typeof ShellBookmarksRouteImport
       parentRoute: typeof ShellRouteRoute
     }
     '/_shell/categories': {
@@ -410,6 +429,7 @@ interface ShellRouteRouteChildren {
   ShellActivityRoute: typeof ShellActivityRoute
   ShellAnalyticsRoute: typeof ShellAnalyticsRoute
   ShellArticlesRoute: typeof ShellArticlesRoute
+  ShellBookmarksRoute: typeof ShellBookmarksRoute
   ShellCategoriesRoute: typeof ShellCategoriesRoute
   ShellCommentsRoute: typeof ShellCommentsRoute
   ShellDashboardRoute: typeof ShellDashboardRoute
@@ -428,6 +448,7 @@ const ShellRouteRouteChildren: ShellRouteRouteChildren = {
   ShellActivityRoute: ShellActivityRoute,
   ShellAnalyticsRoute: ShellAnalyticsRoute,
   ShellArticlesRoute: ShellArticlesRoute,
+  ShellBookmarksRoute: ShellBookmarksRoute,
   ShellCategoriesRoute: ShellCategoriesRoute,
   ShellCommentsRoute: ShellCommentsRoute,
   ShellDashboardRoute: ShellDashboardRoute,

@@ -26,6 +26,7 @@ import {
   getLatestComments,
   getTrashedComments,
 } from "@/services/admin/comments";
+import { getAdminBookmarks } from "@/services/admin/bookmarks";
 import {
   getContactMessages,
   getContactMessage,
@@ -36,7 +37,11 @@ import {
 } from "@/services/admin/categories";
 import { getAdminOverview } from "@/services/admin/overview";
 import { getAdminLogs } from "@/services/admin/activity";
-import { getTrashedUsers, getTrashCounts, getTrashedUserCount } from "@/services/admin/trash";
+import {
+  getTrashedUsers,
+  getTrashCounts,
+  getTrashedUserCount,
+} from "@/services/admin/trash";
 import {
   getSubscribers,
   getCampaigns,
@@ -49,6 +54,7 @@ import {
   blogKeys,
   trashKeys,
   memberKeys,
+  bookmarkKeys,
   commentKeys,
   messageKeys,
   categoryKeys,
@@ -62,6 +68,7 @@ import type {
   IAdminCategoriesParams,
   IAdminCommentsParams,
   IAdminMessagesParams,
+  IAdminBookmarksParams,
 } from "@/types/admin.type";
 
 // ─── Dashboard ───────────────────────────────────────────────────────────────
@@ -78,7 +85,8 @@ export const adminOverviewOptions = () =>
 export const adminBlogsOptions = (params: IAdminBlogsParams = {}) =>
   queryOptions({
     queryKey: blogKeys.list(params),
-    queryFn: () => getAdminBlogList(params as Parameters<typeof getAdminBlogList>[0]),
+    queryFn: () =>
+      getAdminBlogList(params as Parameters<typeof getAdminBlogList>[0]),
     staleTime: 30_000,
   });
 
@@ -126,7 +134,8 @@ export const adminMemberFollowingOptions = (id?: string) =>
 export const adminCommentsOptions = (params: IAdminCommentsParams = {}) =>
   queryOptions({
     queryKey: commentKeys.list(params),
-    queryFn: () => getAdminComments(params as Parameters<typeof getAdminComments>[0]),
+    queryFn: () =>
+      getAdminComments(params as Parameters<typeof getAdminComments>[0]),
     staleTime: 30_000,
   });
 
@@ -151,12 +160,22 @@ export const adminTrashedCommentsOptions = () =>
     staleTime: 30_000,
   });
 
+// ─── Bookmarks ───────────────────────────────────────────────────────────────
+
+export const adminBookmarksOptions = (params: IAdminBookmarksParams = {}) =>
+  queryOptions({
+    queryKey: bookmarkKeys.list(params),
+    queryFn: () => getAdminBookmarks(params),
+    staleTime: 30_000,
+  });
+
 // ─── Messages ────────────────────────────────────────────────────────────────
 
 export const adminMessagesOptions = (params: IAdminMessagesParams = {}) =>
   queryOptions({
     queryKey: messageKeys.list(params),
-    queryFn: () => getContactMessages(params as Parameters<typeof getContactMessages>[0]),
+    queryFn: () =>
+      getContactMessages(params as Parameters<typeof getContactMessages>[0]),
     staleTime: 30_000,
   });
 

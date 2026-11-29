@@ -26,6 +26,7 @@ fail outright.
 | Articles   | `GET /admin/blogs/trash`, `PATCH /admin/blogs/:id/restore`, `DELETE /admin/blogs/:id` (body `{ reason }`), `POST /admin/blogs/bulk-delete` (body `{ ids }`), `DELETE /admin/blogs/:id/permanent`, `POST /admin/blogs/trash/permanent` (body `{ ids }`), `PUT /admin/blogs/:id` (multipart `data` + optional `image`) |
 | Categories | `GET /admin/categories`, `POST /admin/categories`, `PATCH /admin/categories/:id`, `DELETE /admin/categories/:id`, `POST /admin/categories/bulk-delete` (body `{ ids }`), `GET /admin/categories/trash`, `PATCH /admin/categories/:id/restore`, `DELETE /admin/categories/:id/permanent` |
 | Comments   | `GET /admin/comments`, `GET /admin/comments/latest`, `GET /admin/comments/counts`, `DELETE /admin/comments/:id`, `GET /admin/comments/trash`, `POST /admin/comments/trash/permanent` (body `{ ids }`) |
+| Bookmarks  | `GET /admin/bookmarks?page=&limit=&searchTerm=&sort=&user=&author=` |
 
 Categories and comments have no bulk route for moving rows to the trash: those
 screens send one request per id, and report how many went if one fails, because
