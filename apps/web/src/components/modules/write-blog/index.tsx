@@ -696,6 +696,9 @@ const WriteBlog = () => {
         onTitleChange={(value) => update("title", value)}
         titleError={errors.title}
         onTitleEnter={() => editor?.chain().focus("start").run()}
+        descriptionId="composer-description"
+        description={values.description}
+        onDescriptionChange={(value) => update("description", value)}
         coverLabel={addedCover ? "Cover image" : undefined}
         cover={
           <CoverUpload
@@ -754,6 +757,14 @@ const WriteBlog = () => {
               categoryList.categories,
             ) ?? values.categoryName,
           coverUrl: showCover ? (coverAsset?.url ?? previewUrl) : null,
+          author: user
+            ? {
+                _id: user._id,
+                fullName: user.name,
+                username: user.username,
+                profilePicture: user.profilePicture,
+              }
+            : undefined,
           authorName: user?.name,
         }}
       />

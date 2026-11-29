@@ -12,7 +12,7 @@ Before touching a feature, read the file that governs it:
 | --- | --- |
 | Change any UI | [`DESIGN.md`](./DESIGN.md), then the antislop skills (section 2) |
 | Write or change copy | `DESIGN.md` and `.agents/skills/antislop-copywriting/SKILL.md` |
-| Add or change an admin screen | [`docs/admin-panel.md`](./docs/admin-panel.md) |
+| Add or change an admin screen | [`apps/admin/README.md`](./apps/admin/README.md) |
 | Touch the newsletter | [`docs/newsletter.md`](./docs/newsletter.md) |
 | Add a route, model or module | `Architecture.md` |
 | Start a phase | [`Phases.md`](./Phases.md), then update [`Memory.md`](./Memory.md) when it is done |
@@ -92,14 +92,10 @@ applies; the specialised ones load with it.
 
 ### Admin screens
 
-- Use the kit in `components/modules/admin/kit/` (`StatTile`, `DataToolbar`,
-  `DataTable`, `AdminPageHeader`, `AdminPagination`, `ConfirmDialog`,
-  `AdminActivityChart`) instead of writing a new table or card. A density change
-  passes through once.
-- The nav list lives in `components/shared/admin-sidebar/admin-links.tsx` only.
-  The rail, breadcrumb and quick links read it.
-- The UI hides what a role cannot do; it never decides permissions. The API is
-  the source of truth.
+Admin work belongs in `apps/admin`, not `apps/web`. Follow
+[`apps/admin/README.md`](./apps/admin/README.md) for its kit and shell. The UI
+hides what a role cannot do; it never decides permissions. The API is the source
+of truth.
 
 ### Styling
 
@@ -174,7 +170,7 @@ Before calling work finished, all of these hold:
    not a pass.
 3. Both themes, 360px width and keyboard-only were exercised.
 4. Every data screen shows loading, error, empty and filtered-to-nothing.
-5. Admin actions appear in the activity log.
+5. Admin actions in `apps/admin` appear in the activity log.
 6. The relevant doc was updated: `Memory.md` for state, `Phases.md` for a
    finished phase, `docs/*.md` for a changed surface.
 7. The Delivery Gate was reported as PASS/FAIL lines with evidence.

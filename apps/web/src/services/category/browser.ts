@@ -1,6 +1,5 @@
-import { messageOf } from "@/lib/api-error";
+import { messageOf, toServiceError } from "@/lib/api-error";
 import axiosInstance from "@/lib/AxiosInstance";
-import { toServiceError } from "@/services/admin/shared";
 import type { ICategory } from "@/types";
 
 /**

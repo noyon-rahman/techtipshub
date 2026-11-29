@@ -60,6 +60,9 @@
  *   GET    /admin/messages/:id
  *   PATCH  /admin/messages/:id/status
  *
+ * Bookmarks
+ *   GET    /admin/bookmarks?page=&limit=&searchTerm=&sort=&user=&author=
+ *
  * Newsletter
  *   GET    /admin/newsletter/subscribers?page=&limit=&sort=&status=&source=&searchTerm=
  *   GET    /admin/newsletter/subscribers/export        (CSV download)
@@ -84,6 +87,7 @@ import { Hono } from "hono";
 import { USER_ROLE } from "../../constant";
 import type { TAppBindings } from "../../interface/bindings";
 import { auth } from "../../middlewares";
+import { bookmarkController } from "../bookmark/bookmark.controller";
 import { metricsController } from "../metrics/metrics.controller";
 import {
   adminNewsletterCampaignRouter,
@@ -109,6 +113,7 @@ adminRouter.get("/search", adminController.search);
 adminRouter.get("/activity", adminController.activity);
 adminRouter.get("/logs", adminController.getLogs);
 adminRouter.get("/metrics/dashboard", metricsController.dashboard);
+adminRouter.get("/bookmarks", bookmarkController.getAllBookmarks);
 
 adminRouter.route("/users", adminUserRouter);
 adminRouter.route("/blogs", adminBlogRouter);

@@ -1,27 +1,13 @@
 /**
- * The three places a reader can browse articles, and what each one means:
+ * The feed and its filtered views.
  *
- *   /            All.           Everything published, in the site's own order.
- *   /personalized Personalized. Signed in only; the reader's topics lead.
- *   /following   Following.     Signed in only; newest first, from the writers
- *                               the reader chose.
- *
- * The labels match these meanings, because a tab has to be true for everyone
- * who can see it. The rail, the phone row and the page headings all read these
- * constants, so a tab cannot end up pointing at another screen's path.
+ * The three lists (Recent, For you, Following) are client-side tabs on `/`, so
+ * they have no paths of their own. Only the filters that must be linkable and
+ * prerenderable get a URL: `/search` and `/categories/<name>`.
  */
 
-/** The feed: every published article, and the site's front door. */
+/** The feed: the site's front door. */
 export const feedPath = "/";
-
-/**
- * The reader's own list: the same articles, with the topics on the account
- * first. Signed in only, so the name is always earned.
- */
-export const personalFeedPath = "/personalized";
-
-/** Articles from the members the reader follows, newest first. */
-export const followingPath = "/following";
 
 /**
  * The paths for the two filtered views of the feed.
@@ -55,8 +41,44 @@ export const categoryPath = (name: string) => {
 /** Every category in one place, reachable from the feed's cards and links. */
 export const categoriesPath = "/categories";
 
+/** The search screen itself, with no term and no filter. */
+export const searchBasePath = "/search";
+
+/** The content a search can be narrowed to. */
+export const SEARCH_FILTERS = [
+  { value: "all", label: "All" },
+  { value: "people", label: "People" },
+  { value: "articles", label: "Articles" },
+  { value: "categories", label: "Categories" },
+] as const;
+
+export type TSearchFilter = (typeof SEARCH_FILTERS)[number]["value"];
+
+/** Any other value is the default, so a hand-edited URL cannot break the page. */
+export const searchFilterFrom = (value?: string | null): TSearchFilter =>
+  value === "people" || value === "articles" || value === "categories"
+    ? value
+    : "all";
+
+/** `/search` with the term and filter that produced it. */
+export const searchFilterPath = (
+  term?: string | null,
+  filter: TSearchFilter = "all",
+) => {
+  const params = new URLSearchParams();
+  const trimmed = term?.trim();
+
+  if (trimmed) params.set("q", trimmed);
+  if (filter !== "all") params.set("type", filter);
+
+  const query = params.toString();
+  return query ? `${searchBasePath}?${query}` : searchBasePath;
+};
+
 /** `/search?q=...`, or the feed when there is nothing to search for. */
 export const searchPath = (term?: string | null) => {
   const trimmed = term?.trim();
-  return trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : feedPath;
+  return trimmed
+    ? `${searchBasePath}?q=${encodeURIComponent(trimmed)}`
+    : feedPath;
 };

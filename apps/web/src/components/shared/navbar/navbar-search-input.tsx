@@ -39,7 +39,7 @@ const NavbarSearchInput = ({ block = false, compact = false }: IProps) => {
           aria-expanded={open}
           aria-label="Search articles and pages"
           onClick={openPalette}
-          className="group flex size-11 items-center justify-center rounded-[6px] text-default-600 transition-colors hover:bg-default-100/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:size-9"
+          className="group flex size-11 items-center justify-center rounded-[6px] border border-default/60 bg-content-1 text-default-600 transition-colors hover:bg-default-100/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:size-9"
         >
           <SearchIcon className="size-4.5" />
         </button>

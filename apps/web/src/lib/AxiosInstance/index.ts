@@ -21,19 +21,6 @@ const axiosInstance = axios.create({
   withCredentials: true,
 });
 
-/**
- * Where an admin call goes once it leaves the browser.
- *
- * Admin screens render on the client, where `getAccessToken` cannot read the
- * httpOnly session cookie. Those calls go to this app's own
- * `/api/admin/...` handler instead, which forwards them to the API's
- * `/api/v1/admin/...` with the token attached. While rendering on the server
- * the token is readable, so the API is called directly.
- */
-const clientAdminBase = "/api/admin";
-const ADMIN_MARKER = "/admin";
-const isServer = typeof window === "undefined";
-
 // Add a request interceptor
 //
 // This attaches the *session*, and nothing else. The token is already valid by
@@ -43,20 +30,10 @@ const isServer = typeof window === "undefined";
 // A caller that set its own `Authorization` wins. A password reset carries a
 // one-time reset token in that header, and it is not a session: replacing it
 // with one (or with nothing, in the browser) is the request going out with the
-// wrong credential. It also stays on its own base, because the admin handler
-// exists to attach a session token and would do the very overwrite refused here.
+// wrong credential.
 axiosInstance.interceptors.request.use(
   async function (config) {
     if (config.headers?.has?.("Authorization")) return config;
-
-    if (!isServer) {
-      const path = config.url?.split("?")[0] ?? "";
-      if (path === ADMIN_MARKER || path.startsWith(`${ADMIN_MARKER}/`)) {
-        config.baseURL = clientAdminBase;
-        config.url = config.url!.slice(ADMIN_MARKER.length) || "/";
-        return config;
-      }
-    }
 
     const accessToken = await getAccessToken();
 

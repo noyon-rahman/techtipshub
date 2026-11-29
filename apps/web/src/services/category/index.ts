@@ -8,7 +8,7 @@ import { legacyResponse } from "@/lib/api-contract";
  *
  * Cached for an hour and tagged `categories`, so the feed's rail can share one
  * fetched list across requests instead of each visitor waiting on a request to
- * the API. Admin actions that change categories invalidate the tag.
+ * the API. A category change invalidates the tag.
  */
 export const getCategories = async () => {
   try {

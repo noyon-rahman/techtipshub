@@ -13,12 +13,7 @@
  * The edit address is the published article plus `/edit`, so a writer reads the
  * slug they already know. Anything that links to the editor goes through the
  * helpers here so the pair cannot drift apart.
- *
- * The two personal lists (`personalFeedPath`, `followingPath`) are declared in
- * `feed-routes.ts` beside the feed they belong to, and imported here only so
- * this file can list them as areas that need a session.
  */
-import { followingPath, personalFeedPath } from "./feed-routes";
 
 /** The article composer: `new` at the root, beside the article it creates. */
 export const writeBlogPath = "/blogs/new";
@@ -46,19 +41,6 @@ export const ownProfilePath = "/profile";
  */
 export const publicProfilePath = (username: string) =>
   `/users/${encodeURIComponent(username)}`;
-
-/** The admin article list and one article's editor, by id. */
-export const adminManageBlogsPath = "/admin/manage-blogs";
-
-export const adminEditBlogPath = (id: string) =>
-  `/admin/manage-blogs/${encodeURIComponent(id)}/edit`;
-
-/**
- * The admin composer: an article written for a member. It sits under the list
- * rather than at `/blogs/new`, so an admin writing for someone else never
- * lands in the member composer, which always makes the article your own.
- */
-export const adminNewBlogPath = "/admin/manage-blogs/new";
 
 /**
  * The welcome step, shown once after a first sign-in.
@@ -126,18 +108,12 @@ export const RESERVED_BLOG_SLUGS = ["new", "edit"] as const;
  * (`proxy.ts` and `protectedRoutes` both read this list). That includes a
  * public profile page: it is the member's own view of it. The composer and the
  * editor are added on their own at the root, where everything else is public.
- *
- * The two personal lists are here for the same reason: `/personalized` and
- * `/following` are built from the reader's own account, so without a session
- * there is nothing for them to show.
  */
 export const PROTECTED_AREAS = [
   "/profile",
   welcomePath,
   writeBlogPath,
   manageBlogsPath,
-  personalFeedPath,
-  followingPath,
 ];
 
 /** Paths that still have to render while signed out. */

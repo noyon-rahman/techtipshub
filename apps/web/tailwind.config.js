@@ -91,7 +91,7 @@ const ink = {
 };
 
 const paper = {
-  background: "#FCFAF6",
+  background: "#FFFFFF",
   foreground: "#1E1B17",
 };
 

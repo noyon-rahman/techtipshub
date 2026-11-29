@@ -16,6 +16,8 @@ export interface IBlog extends Document {
   /** The admin who wrote it on someone's behalf, when that is not the author. */
   createdBy?: Types.ObjectId;
   title: string;
+  /** Short plain-text summary for SEO meta description and feed cards. */
+  description?: string;
   slug: string;
   contentType: TContentType;
   content: string;

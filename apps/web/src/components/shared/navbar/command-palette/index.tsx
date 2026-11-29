@@ -45,13 +45,6 @@ const pageTargets = (): CommandTarget[] => [
     href: "/",
   },
   {
-    id: "page:following",
-    kind: "page",
-    label: "People you follow",
-    detail: "Following feed",
-    href: "/following",
-  },
-  {
     id: "page:features",
     kind: "page",
     label: "What TechTipsHub offers",

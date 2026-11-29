@@ -34,7 +34,7 @@ The profile switch is the same list record. It reads
 footer sees it **on**, and it writes `PUT /newsletter/membership` with
 `{ subscribed }`. Both routes need a session; the web app reaches them through
 server actions (`services/newsletter/actions.ts`) because the API answers a
-fixed CORS list and the browser's axios client rewrites `/admin*` paths.
+fixed CORS list.
 
 ### What the signup form never says
 
@@ -86,7 +86,7 @@ the first confirms, and offers a retry button if that call fails.
 
 ## Building an issue
 
-`/admin/newsletter` → **Issues** → **New issue**.
+In `apps/admin`, open **Newsletter** → **Issues** → **New issue**.
 
 A new issue opens pre-filled from `GET /admin/newsletter/campaigns/suggestion`:
 
@@ -188,7 +188,7 @@ put back on the route) would remove the presses.
 
 ## The admin screen
 
-Two tabs under `/admin/newsletter`:
+Two tabs in the admin app's **Newsletter** screen:
 
 **Issues** lists every issue, newest first, with status, delivery counts and
 when it started. A row opens the draft, the send in progress, or the record.

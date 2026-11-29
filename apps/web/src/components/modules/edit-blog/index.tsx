@@ -2,24 +2,16 @@
 
 import { useComposerEditor } from "@/components/editor/rich-text-editor";
 import { useUser } from "@/context/user.provider";
-import {
-  useUpdateBlogByAdmin,
-  useUpdateBlogByUserUsingId,
-} from "@/hooks/blog.hook";
+import { useUpdateBlogByUserUsingId } from "@/hooks/blog.hook";
 import {
   useCategoryList,
   useCreateCategoryForComposer,
 } from "@/hooks/category.hook";
-import {
-  adminManageBlogsPath,
-  editBlogPath,
-  manageBlogsPath,
-} from "@/lib/blog-routes";
+import { editBlogPath, manageBlogsPath } from "@/lib/blog-routes";
 import { IBlog } from "@/types";
 import { deleteCoverAsset } from "@/services/upload";
 import type { ICoverAsset } from "@/services/upload";
 import { Button } from "@heroui/react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuEye, LuRotateCcw, LuTriangleAlert } from "react-icons/lu";
@@ -28,7 +20,6 @@ import {
   BlogFormData,
   DraftField,
   buildUpdateJson,
-  buildUpdatePayload,
   validateDraft,
   validateUploadSize,
   wordCount,
@@ -50,19 +41,12 @@ import {
 import { useCoverAsset } from "../write-blog/use-cover-asset";
 import { useUnsavedChangesGuard } from "../write-blog/use-unsaved-changes-guard";
 
-/**
- * What the server says a blog currently is.
- *
- * The summary is not stored by the API (the Blog model has no field for it),
- * so an edit starts with none and the field is kept out of the comparison:
- * adding one never makes the form look dirty, and never gets saved.
- */
 const initialValues = (blog: IBlog): BlogFormData => ({
   title: blog.title ?? "",
   content: blog.content ?? "",
   category: blog.category?._id ?? "",
   tags: blog.tags ?? [],
-  description: "",
+  description: blog.description ?? "",
   // A row written before access was a choice has no value and was members only.
   access: blog.access === "public" ? "public" : "members",
 });
@@ -83,6 +67,7 @@ const editableFingerprint = (values: BlogFormData) =>
     content: values.content,
     category: values.category,
     tags: values.tags,
+    description: values.description ?? "",
     access: values.access,
   });
 
@@ -95,32 +80,15 @@ const editableFingerprint = (values: BlogFormData) =>
  * already see: changes are measured against the saved blog, the primary button
  * says whether there is anything to save, and leaving asks first.
  */
-const EditBlog = ({
-  blog,
-  adminMode = false,
-}: {
-  blog: IBlog;
-  adminMode?: boolean;
-}) => {
+const EditBlog = ({ blog }: { blog: IBlog }) => {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { user } = useUser();
   const categoryList = useCategoryList();
   const createCategory = useCreateCategoryForComposer();
-  // An admin edits other writers' articles, which only the admin endpoint
-  // accepts, so both mutations exist here and one is picked per save.
   const memberUpdate = useUpdateBlogByUserUsingId();
-  const adminUpdate = useUpdateBlogByAdmin();
-  // Admin mode renders the same component with a different flag, never both,
-  // so this still points at the hook this screen saves through.
-  const { isPending } = adminMode ? adminUpdate : memberUpdate;
+  const { isPending } = memberUpdate;
 
-  const authorId =
-    typeof blog.author === "object" && blog.author
-      ? blog.author._id
-      : (blog.author as string | undefined);
-
-  const manageHref = adminMode ? adminManageBlogsPath : manageBlogsPath;
+  const manageHref = manageBlogsPath;
 
   const initial = useMemo(() => initialValues(blog), [blog]);
 
@@ -130,20 +98,14 @@ const EditBlog = ({
   );
   // The success toast is owned by this screen, not the mutation, so it waits
   // until React has re-rendered with the new baseline. Shown any earlier, the
-  // button would still read "Save" when the toast appears, and a sticky page
-  // bar (the admin editor's) would still carry its z-index above it.
+  // button would still read "Save" when the toast appears, and the sticky page
+  // bar would still carry its z-index above it.
   const savedRef = useRef(false);
-  // The mutation owns both toasts; the slug error below the address is this
-  // screen's own. It clears itself once the field is edited.
+  // The mutation owns the failure toast; a field error is this screen's own.
+  // It clears itself once the field is edited.
   const [tagInput, setTagInput] = useState("");
   const [errors, setErrors] = useState<Partial<Record<DraftField, string>>>({});
   const [previewOpen, setPreviewOpen] = useState(false);
-  // The public address. Only the admin editor exposes it; the member editor
-  // keeps deriving it from the title.
-  const [slug, setSlug] = useState(blog.slug ?? "");
-  const [savedSlug, setSavedSlug] = useState(blog.slug ?? "");
-  const [slugError, setSlugError] = useState<string | undefined>();
-
   // A cover picked here uploads at once, and its asset is deleted if the edit
   // is abandoned before the update is accepted.
   const {
@@ -206,13 +168,10 @@ const EditBlog = ({
 
   /* ---------------------------------------------------------------- effects */
 
-  const slugChanged = adminMode && slug.trim() !== savedSlug;
-
   const dirty =
     editableFingerprint(values) !== savedFingerprint ||
     Boolean(file) ||
-    coverStatus === "uploading" ||
-    slugChanged;
+    coverStatus === "uploading";
 
   const dirtyLabels = useMemo(() => {
     const labels: string[] = [];
@@ -225,9 +184,8 @@ const EditBlog = ({
     // `dirty` also counts an upload that has no file left to show, so the
     // label list follows it rather than leaving it unexplained.
     else if (coverStatus === "uploading") labels.push("cover image");
-    if (slugChanged) labels.push("address");
     return labels;
-  }, [values, initial, file, coverStatus, slugChanged]);
+  }, [values, initial, file, coverStatus]);
 
   /* ---------------------------------------------------------------- actions */
 
@@ -264,16 +222,8 @@ const EditBlog = ({
     titleRef.current?.focus();
   };
 
-  const focusSlug = () => {
-    const input = findVisible('[id$="-slug"]');
-    input?.scrollIntoView({ behavior: "smooth", block: "center" });
-    input?.focus();
-  };
-
   // The member's own article, written before this screen existed, may still
-  // need a topic that is not in the list. The field makes it on the spot; the
-  // admin editor keeps to what is there, since admins add categories from the
-  // categories screen.
+  // need a topic that is not in the list. The field makes it on the spot.
   const createCategoryInField = async (name: string) => {
     try {
       const category = await createCategory.mutateAsync({ name });
@@ -296,11 +246,9 @@ const EditBlog = ({
     if (coverStatus === "uploading" || isPending) return;
 
     // An existing blog already has a cover, so only a newly chosen file has to
-    // be there for the update payload. The admin editor still sends the file in
-    // its multipart body; the member editor sends the asset it uploaded.
-    const hasCover = adminMode
-      ? Boolean(file || savedCover)
-      : Boolean(coverAsset || savedCover);
+    // be there for the update payload. The member editor sends the asset it
+    // uploaded when the cover was picked.
+    const hasCover = Boolean(coverAsset || savedCover);
     const found = validateDraft(values, hasCover);
     setErrors(found);
 
@@ -313,46 +261,10 @@ const EditBlog = ({
       return;
     }
 
-    // The address is only exposed in the admin editor. The API normalises what
-    // it receives, so this only rejects something too short to be a slug.
-    const nextAddress = slug.trim();
-    if (adminMode) {
-      if (nextAddress.length < 3) {
-        const message = "The address needs at least 3 characters.";
-        setSlugError(message);
-        focusSlug();
-        toast.error(message, { id: "edit-check" });
-        return;
-      }
-      setSlugError(undefined);
-    }
-
-    const adminExtra = {
-      ...(authorId ? { userId: authorId } : {}),
-      slug: nextAddress,
-    };
-
-    // The admin endpoints still take the cover as a file, so that editor keeps
-    // its multipart body. The member's save is JSON, and its cover was already
-    // uploaded when it was picked.
-    //
-    // The two mutations carry different payload types and `updateBlog` is one
-    // of them by reference, so each branch calls only its own hook: handing
-    // either of them a value of the other's type will not compile, on purpose.
-    // The member branch is handed a cover URL, or null for "keep the stored
-    // one", and builds its own JSON.
+    // The member's save is JSON, and its cover was already uploaded when it
+    // was picked.
     const settle = (data: any, sent: ISentCover | null) => {
       if (!data?.success) return;
-
-      // The admin table and the trash counts cache this article separately, so
-      // an admin save has to refresh them.
-      if (adminMode) {
-        void queryClient.invalidateQueries({ queryKey: ["ADMIN_BLOGS"] });
-        void queryClient.invalidateQueries({ queryKey: ["TRASHED_BLOGS"] });
-        void queryClient.invalidateQueries({
-          queryKey: ["ADMIN_TRASH_COUNTS"],
-        });
-      }
 
       // The text fields are the baseline; the cover is tracked by whether a
       // file is still pending. The file sent keeps its own preview URL, so the
@@ -369,19 +281,11 @@ const EditBlog = ({
       keepCover();
       setSavedFingerprint(editableFingerprint(values));
 
-      // The API writes a new slug from the title, so the member editor's
-      // address changes with it. The admin editor sends its own address and is
-      // keyed by id, so it stays put across a retitle.
+      // The API writes a new slug from the title, so the editor's address
+      // changes with it. The editor is remounted at the new address, so the
+      // toast has to be shown by the hook here rather than by the screen.
       const nextSlug = data?.data?.slug as string | undefined;
-      if (adminMode) {
-        if (nextSlug) {
-          setSlug(nextSlug);
-          setSavedSlug(nextSlug);
-        }
-        setSlugError(undefined);
-      } else if (nextSlug && nextSlug !== blog.slug) {
-        // The editor is remounted at the new address, so the toast has to be
-        // shown by the hook here rather than by the screen.
+      if (nextSlug && nextSlug !== blog.slug) {
         router.replace(editBlogPath(nextSlug));
         return;
       }
@@ -402,20 +306,6 @@ const EditBlog = ({
     };
 
     const send = (coverUrl: string | null, sent: ISentCover | null) => {
-      if (adminMode) {
-        adminUpdate.mutate(
-          {
-            blogId: blog._id,
-            payload: buildUpdatePayload(values, file, adminExtra),
-          },
-          {
-            onSuccess: (data) => settle(data, sent),
-            onError: () => ignoreError(sent),
-          },
-        );
-        return;
-      }
-
       memberUpdate.mutate(
         { blogId: blog._id, payload: buildUpdateJson(values, coverUrl) },
         {
@@ -424,11 +314,6 @@ const EditBlog = ({
         },
       );
     };
-
-    if (adminMode) {
-      send(null, null);
-      return;
-    }
 
     const tooBig = validateUploadSize(values);
     if (tooBig) {
@@ -486,8 +371,6 @@ const EditBlog = ({
     }
     setValues(initial);
     setErrors({});
-    setSlug(savedSlug);
-    setSlugError(undefined);
     // A replacement that was never saved belongs to nobody now.
     dropCover();
     setCoverRemoved(false);
@@ -529,25 +412,17 @@ const EditBlog = ({
   );
 
   const words = wordCount(values.content);
-  const errorCount =
-    Object.values(errors).filter(Boolean).length + (slugError ? 1 : 0);
+  const errorCount = Object.values(errors).filter(Boolean).length;
   const publishedAt = new Date(blog.createdAt).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
 
-  // The address readers can open now: the saved one while an edit is pending.
-  const liveSlug = adminMode ? savedSlug : blog.slug;
+  const liveSlug = blog.slug;
 
   return (
     <EditorShell
-      // Inside the admin shell the sticky bar belongs under its 3.5rem top bar,
-      // not under the site header the member composer sits beneath.
-      barStickyClass={adminMode ? "top-[calc(3.5rem+1px)]" : undefined}
-      railStickyClass={
-        adminMode ? "lg:top-[calc(3.5rem+1px+3.5rem)]" : undefined
-      }
       onLeave={() => {
         if (!dirty) {
           router.push(manageHref);
@@ -555,10 +430,10 @@ const EditBlog = ({
         }
         askToLeave();
       }}
-      leaveLabel={adminMode ? "Articles" : "My articles"}
+      leaveLabel="My articles"
       eyebrow={
         <>
-          {adminMode ? "Admin edit" : "Editing"}
+          Editing
           {liveSlug && (
             <>
               {" "}
@@ -627,22 +502,6 @@ const EditBlog = ({
       sidebar={
         <PublishingDetails
           idPrefix="editor"
-          slug={adminMode ? slug : undefined}
-          onSlugChange={
-            adminMode
-              ? (value) => {
-                  setSlug(value);
-                  setSlugError(undefined);
-                }
-              : undefined
-          }
-          slugError={adminMode ? slugError : undefined}
-          slugTitle={adminMode ? "Address" : undefined}
-          slugHint={
-            adminMode
-              ? "The link readers get. Changing it breaks links to the old one, so update anywhere you have shared it."
-              : undefined
-          }
           categories={categoryList.categories}
           category={values.category}
           onCategoryChange={(value) => update("category", value)}
@@ -654,9 +513,7 @@ const EditBlog = ({
               : undefined
           }
           onRetryCategories={() => void categoryList.refetch()}
-          onCreateCategory={
-            user && !adminMode ? createCategoryInField : undefined
-          }
+          onCreateCategory={user ? createCategoryInField : undefined}
           categorySelectedName={categoryName(
             { category: values.category },
             categoryList.categories,
@@ -723,14 +580,13 @@ const EditBlog = ({
         titleRef={titleRef}
         title={values.title}
         titlePlaceholder="Title of your article"
-        titleHint={
-          adminMode
-            ? "The address is set in publishing details."
-            : "Changing the title changes the article's address."
-        }
+        titleHint="Changing the title changes the article's address."
         onTitleChange={(value) => update("title", value)}
         titleError={errors.title}
         onTitleEnter={() => editor?.chain().focus("start").run()}
+        descriptionId="editor-description"
+        description={values.description}
+        onDescriptionChange={(value) => update("description", value)}
         coverLabel={displayedCover ? "Cover image" : undefined}
         cover={
           <CoverUpload
@@ -830,6 +686,7 @@ const EditBlog = ({
             categoryList.categories,
           ),
           coverUrl: displayedCover,
+          author: blog.author,
           authorName: blog.author?.fullName,
           createdAt: blog.createdAt,
           totalViews: blog.totalViews,

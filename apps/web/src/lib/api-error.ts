@@ -1,3 +1,5 @@
+import axios from "axios";
+
 /**
  * What to say when a write fails.
  *
@@ -20,4 +22,46 @@ export const messageOf = (error: unknown): string | undefined => {
   }
 
   return undefined;
+};
+
+/** Reads the API's own message from a raw response body. */
+const messageFromBody = (body: unknown): string | undefined => {
+  const payload = body as
+    | { message?: unknown; errorSources?: { message?: unknown }[] }
+    | undefined;
+
+  const first = payload?.errorSources?.[0]?.message;
+  if (typeof first === "string" && first) return first;
+  if (typeof payload?.message === "string" && payload.message) {
+    return payload.message;
+  }
+
+  return undefined;
+};
+
+/**
+ * Re-throws a request failure as an `Error` carrying the API's message.
+ *
+ * The error body is kept on `.body`, and the status on `.status`, so a caller
+ * can tell a missing row from a request that never arrived.
+ */
+export const toServiceError = (error: unknown, fallback: string): Error => {
+  if (axios.isAxiosError(error)) {
+    if (!error.response) {
+      return new Error(
+        error.code === "ECONNABORTED"
+          ? "The request took too long. Try again."
+          : "The server could not be reached.",
+      );
+    }
+
+    const wrapped = new Error(messageFromBody(error.response.data) ?? fallback);
+    (wrapped as Error & { body?: unknown; status?: number }).body =
+      error.response.data;
+    (wrapped as Error & { body?: unknown; status?: number }).status =
+      error.response.status;
+    return wrapped;
+  }
+
+  return error instanceof Error ? error : new Error(fallback);
 };

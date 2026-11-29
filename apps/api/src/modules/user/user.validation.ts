@@ -39,7 +39,6 @@ const updateSocialLinks = z
   .object({
     socialLinks: z
       .array(socialLinkSchema)
-      .min(1, "At least one social link is required")
       .max(6, "No more than 6 social links are allowed")
       .refine(
         (socialLinks) => {
@@ -76,9 +75,21 @@ const updateInterests = z
   })
   .strict();
 
+/** The public people search: one term, capped so a URL cannot carry a book. */
+const searchUsers = z
+  .object({
+    q: z
+      .string({ error: "Search term must be a string" })
+      .trim()
+      .max(80, { error: "Search term is too long" })
+      .optional(),
+  })
+  .strict();
+
 export const userValidationSchema = {
   updateProfile,
   updateProfileByAdmin,
   updateSocialLinks,
   updateInterests,
+  searchUsers,
 };

@@ -16,13 +16,23 @@ app.use(
   cors({
     origin: [
       "http://localhost:3000",
+      // The admin panel is a separate app on its own port in development and
+      // its own origin in production. It calls the API from the browser, so
+      // its origin has to be listed here; a new production origin is a code
+      // change, not a dashboard setting.
+      "http://localhost:3001",
       "http://192.168.0.116:3000",
       "https://techtipshub.vercel.app",
       "https://techtipshub-password-reset.vercel.app",
     ],
     credentials: true,
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization", "X-Reset-Token"],
+    allowHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-Reset-Token",
+      "X-Client",
+    ],
   }),
 );
 

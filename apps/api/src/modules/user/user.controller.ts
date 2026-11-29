@@ -111,6 +111,14 @@ const findCurrentHandle = async (c: Context<TAppBindings, string>) => {
   return sendResponse(c, httpStatus.OK, { data: result });
 };
 
+/** The public people search: name or handle to the profiles that match. */
+const searchUsers = async (c: Context<TAppBindings>) => {
+  const { q } = c.get("validatedQuery") as { q?: string };
+  const result = await userService.searchUsers(q ?? "");
+
+  return sendResponse(c, httpStatus.OK, { data: result });
+};
+
 const blockUser = async (c: Context<TAppBindings, string>) => {
   const { id } = c.req.param() as TRouteParams;
 
@@ -269,6 +277,7 @@ export const userController = {
   completeUsernameOnboarding,
   getUsernameState,
   findCurrentHandle,
+  searchUsers,
   blockUser,
   unBlockUser,
   resendVerificationEmail,

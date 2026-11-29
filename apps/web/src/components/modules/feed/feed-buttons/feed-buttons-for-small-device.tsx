@@ -1,21 +1,20 @@
 "use client";
 
-import { useUser } from "@/context/user.provider";
 import { Button } from "@heroui/react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PiListBulletsLight, PiMagicWandLight, PiUsers } from "react-icons/pi";
-import { visibleFeedTabs } from "../feed-tabs";
+import { feedTabs } from "../feed-tabs";
+import { useFeedTab } from "../feed-tab-provider";
 
 /**
- * The same icons the rail uses, keyed by the label the tab carries: a list for
- * everything published, a wand for the order built from the reader's topics,
- * people for the writers they follow.
+ * One icon per tab, and each one says what the words say: a list for the
+ * newest writing, a wand for the order built from the reader's topics, people
+ * for the writers they follow.
  */
 const icons: Record<string, React.ReactNode> = {
-  All: <PiListBulletsLight className="text-lg" />,
-  Personalized: <PiMagicWandLight className="text-lg" />,
-  Following: <PiUsers className="text-lg" />,
+  recent: <PiListBulletsLight className="text-lg" />,
+  "for-you": <PiMagicWandLight className="text-lg" />,
+  following: <PiUsers className="text-lg" />,
 };
 
 /**
@@ -23,39 +22,43 @@ const icons: Record<string, React.ReactNode> = {
  * bar scrolls sideways instead of wrapping onto a second line.
  */
 const itemClass = (active: boolean) => {
-  const base = "shrink-0 px-2 font-medium transition-colors min-[420px]:px-3";
+  const base =
+    "shrink-0 cursor-pointer px-2 font-medium transition-colors min-[420px]:px-3";
 
   return active
-    ? `${base} bg-primary-100 text-foreground hover:bg-primary-200 dark:bg-primary-200/20 dark:hover:bg-primary-200/30`
+    ? `${base} bg-content-1 font-semibold text-foreground shadow-sm`
     : `${base} bg-transparent text-default-600 hover:bg-default-100 hover:text-foreground`;
 };
 
 /**
- * The feed switch, for the widths where the rail is hidden.
+ * The feed switch, for the widths where the header switch is hidden.
  *
- * The same three tabs the rail lists, from one source: `Personalized` and
- * `Following` are built from the reader's account, so they are not drawn until
- * a session exists. Signed out the row holds `All` and `Categories` only, which
- * are the two things a visitor can actually open.
+ * The same three tabs and the same context as the desktop switch. The row is
+ * only drawn on the feed itself; a filtered search or a category page carries
+ * Categories alone.
  */
 const FeedButtons = () => {
-  const { user: loggedInUser } = useUser();
   const pathname = usePathname();
-  const tabs = visibleFeedTabs(Boolean(loggedInUser));
+  const context = useFeedTab();
+
+  if (pathname !== "/" || !context) return null;
+
+  const { tab, setTab, ready } = context;
 
   return (
     <>
-      {tabs.map((tab) => (
+      {feedTabs.map((item) => (
         <Button
-          key={tab.href}
-          as={Link}
-          className={itemClass(pathname === tab.href)}
-          href={tab.href}
+          key={item.id}
+          className={itemClass(ready && tab === item.id)}
           radius="full"
-          startContent={icons[tab.label]}
+          aria-pressed={ready && tab === item.id}
+          aria-controls="feed-list"
+          onPress={() => setTab(item.id)}
+          startContent={icons[item.id]}
         >
-          <span className="hidden min-[420px]:inline">{tab.label}</span>
-          <span className="sr-only min-[420px]:hidden">{tab.label}</span>
+          <span className="hidden min-[420px]:inline">{item.label}</span>
+          <span className="sr-only min-[420px]:hidden">{item.label}</span>
         </Button>
       ))}
     </>

@@ -58,6 +58,7 @@
 
 - `/api/v1/users` - (moved to `/api/v1/admin/users`)
 - `/api/v1/users/:username` - **GET** - Get a single user by username
+- `/api/v1/users/search?q=term` - **GET** - Public people search by name or handle
 - `/api/v1/users/update-profile` - **PATCH** - Update logged-in user profile
 - `/api/v1/users/profile/update-social-links` - **PUT** - Update user profile social links
 - `/api/v1/users/:id/block` - (moved to `PATCH /api/v1/admin/users/:id/block`)

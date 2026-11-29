@@ -14,6 +14,10 @@ const blogSchema = new Schema<IBlog>(
       required: [true, "Title is required"],
       trim: true,
     },
+    description: {
+      type: String,
+      trim: true,
+    },
     slug: {
       type: String,
       required: [true, "Slug is required"],
@@ -27,7 +31,7 @@ const blogSchema = new Schema<IBlog>(
         values: BlogContentType,
         message: "{VALUE} is not a valid content type",
       },
-      required: [true, "Content type is required"],
+      default: "html",
     },
     content: {
       type: String,

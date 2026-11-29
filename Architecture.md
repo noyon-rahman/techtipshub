@@ -6,15 +6,17 @@ conventions in [`Rules.md`](./Rules.md).
 
 ## Shape
 
-A pnpm workspace driven by Turbo, two deployable apps and two shared packages.
+A pnpm workspace driven by Turbo: three deployable apps and shared packages.
 
 ```
 techtipshub/
 +- apps/web     Next.js 16 (App Router, React 19)   @techtipshub/web
++- apps/admin   React 19 + Vite, TanStack Router    @techtipshub/admin
 +- apps/api     Hono on Node, Mongoose on MongoDB   @techtipshub/api
 +- packages/shared            enums, wire shapes, envelope guards
++- packages/theme             palette, tokens, HeroUI theme
 +- packages/eslint-config     base / node / next flat configs
-+- packages/typescript-config base / node / next tsconfig presets
++- packages/typescript-config base / node / next / vite tsconfig presets
 ```
 
 The two apps are deployed separately. The web app never talks to MongoDB; the
@@ -47,8 +49,10 @@ Three ways a browser request reaches data:
    The list is a deliberate deny-by-default: adding a route to the API does not
    make it reachable from the browser.
 
-Admin browser calls take the same shape under `app/api/admin/[...path]/route.ts`,
-guarded by `proxy.ts` for the Admin role.
+Admin browser calls do not go through this app at all. `apps/admin` is its own
+deployment with no server, so the browser calls the API directly with the
+session cookie and the API's `auth()` accepts the access token from that cookie
+as well as from the `Authorization` header. See "Sessions" below.
 
 A mutation that mutates state through the browser proxy also passes a
 same-origin check (`origin` host must equal `host`), so another site cannot
@@ -58,18 +62,30 @@ borrow a session with a form post.
 
 There is no auth library. The API is the only authority on who is signed in.
 
-- On sign-in the API sets two httpOnly cookies: `tth_access_token` and
-  `tth_refresh_token` (`modules/auth/session-cookies.ts`). `sameSite: Lax`,
-  `secure` in production, one year, so the API rather than the browser's clock
-  decides when a session ends.
+- On sign-in the API sets two httpOnly cookies for the calling app
+  (`modules/auth/session-cookies.ts`). The site gets `tth_access_token` and
+  `tth_refresh_token`; `apps/admin` sends `X-Client: admin` and gets its own
+  `tth_admin_access_token` and `tth_admin_refresh_token`. Both pairs use
+  `sameSite: Lax`, `secure` in production and a one year life, so the API
+  rather than the browser's clock decides when a session ends. The pairs are
+  separate, so signing into one app never signs the reader into the other.
 - `apps/web/src/lib/session.ts` asks `GET /auth/session` with the request's
   cookies and follows the answer. It does not decode a token, read an expiry or
   interpret a role. If the API renews the session it writes the new cookies
   when it can.
 - `apps/web/src/proxy.ts` is a filter, not the gate. It redirects legacy
-  addresses, sends crawlers to the article preview variant, renews cookies,
-  and refuses `/admin` and `/api/admin` for a non-admin. Pages and server
-  actions check the session again before acting.
+  addresses, sends crawlers to the article preview variant, and renews cookies.
+  Pages and server actions check the session again before acting. Admin gating
+  lives in `apps/admin`, not in this app.
+- `apps/api/src/middlewares/auth.ts` reads the access token from the
+  `Authorization` header or, failing that, from the cookie pair that matches
+  the caller: `tth_admin_access_token` when the request carries
+  `X-Client: admin`, `tth_access_token` otherwise. The header is how the web
+  app's server calls the API. The cookie is how a browser-only client calls
+  it: `apps/admin` has no server, and the token is httpOnly, so it has no other
+  way to present one. The header chooses a cookie pair, not an identity: the
+  token is still verified and its role checked. `SameSite=Lax` and CORS keep
+  another site from using either pair.
 - The API's `auth(...roles)` middleware re-reads the account on every call and
   refuses a deleted account, a blocked account, a token issued before the
   last password change, and a token whose `tokenVersion` is stale. Bumping
@@ -248,9 +264,9 @@ by hand in `blog.ranking.ts`, because `sort` there is a name (`ranking`,
 
 | Area | Where |
 | --- | --- |
-| Routes | `app/(mainLayout)`, `app/(feedLayout)`, `app/(adminLayout)`, `app/(welcomeLayout)` |
-| Browser API proxies | `app/api/v1`, `app/api/admin`, `app/api/views`, `app/api/auth/google` |
-| Data access | `services/<domain>/` (+ `services/admin/*`) |
+| Routes | `app/(mainLayout)`, `app/(feedLayout)`, `app/(onboardLayout)` |
+| Browser API proxies | `app/api/v1`, `app/api/views`, `app/api/auth/google` |
+| Data access | `services/<domain>/` (no admin surface; that lives in `apps/admin`) |
 | Query hooks | `hooks/` one per domain, TanStack Query |
 | Session and routing rules | `lib/session.ts`, `lib/blog-routes.ts`, `proxy.ts` |
 | Client session context | `context/user.provider.tsx` |
@@ -260,9 +276,10 @@ by hand in `blog.ranking.ts`, because `sort` there is a name (`ranking`,
 | Styles | `styles/globals.css` plus `tailwind.config.js` (HeroUI theme) |
 
 Route groups, not middleware rewrites, decide the frame: `(feedLayout)` is the
-feed shell with the right rail, `(mainLayout)` is the reading and account shell,
-`(adminLayout)` is the admin rail. The composer and editor sit at the site root
-so a writing page is not narrowed by the account rail.
+feed shell with the right rail, and `(mainLayout)` is the reading and account
+shell. The composer and editor sit at the site root so a writing page is not
+narrowed by the account rail. The admin panel is not a route group here: it is
+`apps/admin`, a separate deployment.
 
 One `QueryClient` lives in `providers/index.tsx`. Its `QueryCache.onError` keeps
 stale data on a failed refetch rather than blanking the screen, and the
@@ -281,10 +298,12 @@ that is text or a hairline. Reasons for each choice are in `DESIGN.md`.
 
 ## Environments
 
-- **Local:** `pnpm dev` starts both apps through Turbo. The API needs
+- **Local:** `pnpm dev` starts all three apps through Turbo. The API needs
   `.env.development` (`apps/api/.env.example` lists every key), the web app needs
-  `BASE_API`/`NEXT_PUBLIC_BASE_API` pointing at it.
-- **Production:** both apps on Vercel, `apps/api/src/config/env.ts` validated at
+  `BASE_API`/`NEXT_PUBLIC_BASE_API` pointing at it, and `apps/admin` needs
+  `VITE_API_URL`/`VITE_SITE_URL` (`apps/admin/.env.example`). The admin app runs
+  on port 3001.
+- **Production:** all three apps on Vercel, `apps/api/src/config/env.ts` validated at
   boot. The API's CORS list is fixed in `app/app.ts`, so a new origin is a code
   change, not a dashboard setting.
 - Mail and the newsletter degrade rather than fail: no `RESEND_API_KEY` means no

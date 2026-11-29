@@ -10,6 +10,7 @@
     "./base": "./base.json",
     "./node": "./node.json",
     "./next": "./next.json",
+    "./vite": "./vite.json",
     "./package.json": "./package.json"
   },
   "devDependencies": {

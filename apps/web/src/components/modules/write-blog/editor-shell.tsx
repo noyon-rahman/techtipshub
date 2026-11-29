@@ -8,12 +8,13 @@ import type { BlogEditor } from "@/components/editor/rich-text-editor";
 import AutoGrowTextarea from "@/components/modules/write-blog/auto-grow-textarea";
 import CategoryPicker from "@/components/modules/write-blog/category-picker";
 import TagInput from "@/components/modules/write-blog/tag-input";
-import { ICategory } from "@/types";
+import { ArticleTags } from "@/components/modules/blog/article-tags";
+import UserAvatar from "@/components/ui/user-avatar";
+import { ICategory, IUser } from "@/types";
 import { formatBlogDate } from "@/utils";
 import type { TArticleAccess } from "@techtipshub/shared";
 import {
   Button,
-  Input,
   Modal,
   ModalBody,
   ModalContent,
@@ -80,8 +81,6 @@ export const EditorShell = ({
   sidebar,
   footer,
   children,
-  barStickyClass,
-  railStickyClass,
 }: {
   onLeave: () => void;
   /** What leaving costs, said plainly: "My articles", "Close". */
@@ -100,10 +99,6 @@ export const EditorShell = ({
    */
   footer?: ReactNode;
   children: ReactNode;
-  /** Sticky offset under the surrounding shell's header, e.g. the admin bar. */
-  barStickyClass?: string;
-  /** Sticky offset of the publishing rail under that same header. */
-  railStickyClass?: string;
 }) => (
   <>
     <PageBar
@@ -112,7 +107,6 @@ export const EditorShell = ({
       eyebrow={eyebrow}
       status={status}
       actions={actions}
-      stickyClass={barStickyClass}
     />
 
     {/* The rail's sticky range: `top` clears the 3.5rem bar above it. There is
@@ -134,9 +128,7 @@ export const EditorShell = ({
           // page, which is what a sticky column without a height bound does.
           // `self-start` keeps the grid from stretching it to the piece's
           // height; `items-start` on the row does the same for other browsers.
-          className={`hidden self-start lg:block lg:sticky lg:top-[calc(var(--header-height)+3.5rem)] ${
-            railStickyClass ?? ""
-          }`}
+          className="hidden self-start lg:block lg:sticky lg:top-[calc(var(--header-height)+3.5rem)]"
         >
           {sidebar}
         </div>
@@ -236,6 +228,10 @@ interface IWritingPaneProps {
   /** Hint under the title, above the toolbar. */
   titleHint?: string;
 
+  descriptionId?: string;
+  description?: string;
+  onDescriptionChange?: (value: string) => void;
+
   cover: ReactNode;
   /** Shown directly under the cover (e.g. "removing a cover is not supported"). */
   coverNote?: ReactNode;
@@ -271,6 +267,9 @@ export const WritingPane = ({
   titleError,
   onTitleFocus,
   titleHint,
+  descriptionId,
+  description,
+  onDescriptionChange,
   cover,
   coverNote,
   coverError,
@@ -330,6 +329,34 @@ export const WritingPane = ({
       </div>
     </div>
 
+    {onDescriptionChange && (
+      <div className="mt-4">
+        <label htmlFor={descriptionId} className="sr-only">
+          Description
+        </label>
+        <AutoGrowTextarea
+          id={descriptionId}
+          value={description ?? ""}
+          onChange={onDescriptionChange}
+          maxLength={300}
+          placeholder="Short description for search engines and feed cards (optional)"
+          className="w-full bg-transparent font-sans text-base leading-relaxed text-default-700 placeholder:text-default-400 focus-visible:outline-none dark:text-default-600"
+        />
+        <div className="mt-1 flex justify-end">
+          <span
+            aria-hidden
+            className={`text-xs tabular-nums ${
+              (description?.length ?? 0) > 260
+                ? "text-warning-600 dark:text-warning"
+                : "text-default-400"
+            }`}
+          >
+            {description?.length ?? 0}/300
+          </span>
+        </div>
+      </div>
+    )}
+
     {toolbar && (
       <div className={`${MEASURE} mt-5 border-y border-default-200 py-1`}>
         {toolbar}
@@ -382,15 +409,6 @@ interface IPublishingDetailsProps {
    * at page width.
    */
   placement?: "rail" | "page";
-  /** The stored address, when the screen lets the writer change it. */
-  slug?: string;
-  /** With `slug`, makes the address its own section above the panel. */
-  slugTitle?: string;
-  slugPrefix?: string;
-  onSlugChange?: (slug: string) => void;
-  slugError?: string;
-  /** What happens to the address when saved. The admin editor is blunter. */
-  slugHint?: string;
   categories: ICategory[];
   category: string;
   onCategoryChange: (category: string) => void;
@@ -532,12 +550,6 @@ const AccessField = ({
 export const PublishingDetails = ({
   idPrefix,
   placement = "page",
-  slug,
-  slugTitle,
-  slugPrefix,
-  onSlugChange,
-  slugError,
-  slugHint = "Lowercase letters, numbers and hyphens. Changing it moves the article.",
   categories,
   category,
   onCategoryChange,
@@ -569,44 +581,6 @@ export const PublishingDetails = ({
     ? `Still needed to publish: ${missing.join(" and ")}.`
     : null;
 
-  const address = onSlugChange ? (
-    <div>
-      {/* With `slugTitle` the heading above already names the field, so the
-          label is only there for the input's own accessibility. */}
-      <label
-        htmlFor={`${idPrefix}-slug`}
-        className={`tth-label mb-2.5 block ${slugTitle ? "sr-only" : ""}`}
-      >
-        {slugTitle ?? "Address"}
-      </label>
-      <Input
-        id={`${idPrefix}-slug`}
-        aria-label="Article address"
-        value={slug ?? ""}
-        onValueChange={onSlugChange}
-        variant="bordered"
-        radius="sm"
-        size="sm"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck="false"
-        startContent={
-          <span className="shrink-0 text-sm text-default-600">
-            {slugPrefix ?? "/blogs/"}
-          </span>
-        }
-        isInvalid={Boolean(slugError)}
-        errorMessage={slugError}
-        classNames={{ inputWrapper: "min-h-10" }}
-      />
-      {!slugError && (
-        <p className="mt-1.5 text-xs leading-relaxed text-default-600">
-          {slugHint}
-        </p>
-      )}
-    </div>
-  ) : null;
-
   /** One labelled section; the hairline above it is what separates the stack. */
   const section = (id: string, title: string, body: ReactNode) => (
     <section
@@ -619,12 +593,6 @@ export const PublishingDetails = ({
       {body}
     </section>
   );
-
-  // The address belongs to the stack when the panel owns it, so it uses the
-  // same hairline and spacing as every other section. When the screen gives it
-  // its own heading above the panel, it is that screen's block, not this one.
-  const addressSection =
-    address && !slugTitle ? section("address", "Address", address) : null;
 
   // The panel in the rail: a card surface with a hairline border. White on
   // paper in light theme, `content-1` on charcoal in dark. The border is the
@@ -654,8 +622,6 @@ export const PublishingDetails = ({
           {requirement}
         </p>
       )}
-
-      {addressSection}
 
       {section(
         "category",
@@ -713,29 +679,7 @@ export const PublishingDetails = ({
     </aside>
   );
 
-  // An address that lives in its own section, with its own heading, reads as
-  // the change it is: a different URL for something already published. It
-  // takes the panel surface too, so the rail is two matching blocks rather
-  // than a bare block over a card.
-  if (!slugTitle) return details;
-
-  return (
-    <div className="space-y-5">
-      <section
-        aria-labelledby={`${idPrefix}-address-title`}
-        className={`border-t border-default-200 pt-6 ${cardSurface}`}
-      >
-        <h2
-          id={`${idPrefix}-address-title`}
-          className="text-sm font-semibold text-foreground"
-        >
-          {slugTitle}
-        </h2>
-        <div className="mt-3">{address}</div>
-      </section>
-      {details}
-    </div>
-  );
+  return details;
 };
 
 /**
@@ -886,6 +830,7 @@ export const PreviewModal = ({
     category?: string;
     coverUrl?: string | null;
     authorName?: string;
+    author?: Partial<IUser>;
     createdAt?: string;
     totalViews?: number;
     totalComments?: number;
@@ -920,53 +865,98 @@ export const PreviewModal = ({
             </ModalHeader>
             <ModalBody className={`py-8 ${FRAME_GUTTERS}`}>
               <article className="mx-auto w-full max-w-read">
-                <header className="space-y-5">
+                <header>
                   {blog.category && (
-                    <span className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 tth-label-sm text-primary-accessible">
-                      {blog.category}
-                    </span>
+                    <p>
+                      <span className="tth-label text-primary-accessible">
+                        {blog.category}
+                      </span>
+                    </p>
                   )}
 
-                  {/* The published headline is the editorial face, as it is on the article page. */}
-                  <h1 className="text-pretty font-[family-name:var(--type-editorial)] text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.015em] sm:text-[2.4rem] lg:text-[2.75rem]">
+                  <h1 className="mt-2 text-pretty font-[family-name:var(--type-editorial)] text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.015em] sm:text-[2.4rem] lg:text-[2.75rem]">
                     {blog.title.trim() || "Untitled"}
                   </h1>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-default/60 pb-5 text-xs text-default-600">
-                    {blog.authorName && (
-                      <span className="text-sm font-semibold text-foreground">
-                        {blog.authorName}
-                      </span>
-                    )}
-                    {date && <time dateTime={blog.createdAt}>{date}</time>}
-                    {minutes && <span>{minutes} min read</span>}
-                    {typeof blog.totalViews === "number" && (
-                      <span className="tabular-nums">
-                        {blog.totalViews.toLocaleString()}{" "}
-                        {blog.totalViews === 1 ? "view" : "views"}
-                      </span>
-                    )}
-                    {typeof blog.totalComments === "number" && (
-                      <span className="tabular-nums">
-                        {blog.totalComments.toLocaleString()}{" "}
-                        {blog.totalComments === 1 ? "comment" : "comments"}
-                      </span>
-                    )}
+                  <div className="mt-7 border-y border-default/60 py-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <UserAvatar
+                          className="size-10 shrink-0"
+                          src={blog.author?.profilePicture}
+                          name={blog.author?.fullName ?? blog.authorName}
+                          showFallback
+                        />
+
+                        <div className="min-w-0">
+                          <p className="truncate font-sans text-sm font-semibold leading-5">
+                            {blog.author?.fullName ?? blog.authorName ?? "You"}
+                          </p>
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-default-600">
+                            {blog.author?.username && (
+                              <span>@{blog.author.username}</span>
+                            )}
+                            {date && (
+                              <>
+                                {blog.author?.username && (
+                                  <span
+                                    aria-hidden
+                                    className="text-default-300"
+                                  >
+                                    ·
+                                  </span>
+                                )}
+                                <time
+                                  dateTime={blog.createdAt}
+                                  className="whitespace-nowrap"
+                                >
+                                  {date}
+                                </time>
+                              </>
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-default-600">
+                      {minutes !== null && (
+                        <span className="whitespace-nowrap">
+                          {minutes} min read
+                        </span>
+                      )}
+
+                      {typeof blog.totalViews === "number" && (
+                        <span className="tabular-nums">
+                          {blog.totalViews.toLocaleString()}{" "}
+                          {blog.totalViews === 1 ? "view" : "views"}
+                        </span>
+                      )}
+
+                      {typeof blog.totalComments === "number" && (
+                        <span className="tabular-nums">
+                          {blog.totalComments.toLocaleString()}{" "}
+                          {blog.totalComments === 1 ? "comment" : "comments"}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </header>
 
                 {blog.coverUrl && (
-                  <div className="mt-6 h-56 overflow-hidden rounded-xl bg-default-100 sm:h-72 lg:h-80">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={blog.coverUrl}
-                      alt=""
-                      className="size-full object-cover"
-                    />
-                  </div>
+                  <figure className="mt-8">
+                    <div className="relative aspect-[16/9] overflow-hidden rounded-[10px] border border-default/60 bg-default-100 sm:aspect-[2/1]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={blog.coverUrl}
+                        alt=""
+                        className="absolute inset-0 size-full object-cover"
+                      />
+                    </div>
+                  </figure>
                 )}
 
-                <div className="prose prose-neutral mt-8 max-w-none dark:prose-invert prose-headings:font-semibold prose-a:text-primary-accessible prose-img:rounded-lg">
+                <div className="tth-article mt-10">
                   {blog.content ? (
                     <div dangerouslySetInnerHTML={{ __html: blog.content }} />
                   ) : (
@@ -977,18 +967,7 @@ export const PreviewModal = ({
                   )}
                 </div>
 
-                {blog.tags.length > 0 && (
-                  <div className="mt-10 flex flex-wrap gap-2">
-                    {blog.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-md bg-default-100 px-2.5 py-1 text-xs text-default-700"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                <ArticleTags tags={blog.tags} />
               </article>
             </ModalBody>
             <ModalFooter className="border-t border-default-200">

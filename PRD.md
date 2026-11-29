@@ -89,7 +89,7 @@ writes in one save rather than per field.
 
 ### 4. Run the site (admin)
 
-Thirteen screens under `/admin`, documented one by one in
+Thirteen screens in the separate admin app, `apps/admin`, documented in
 [`docs/admin-panel.md`](./docs/admin-panel.md). The PRD cares about the jobs:
 
 - **Is the site healthy?** Dashboard and analytics, numbers from the API only.
@@ -101,7 +101,7 @@ Thirteen screens under `/admin`, documented one by one in
 - **What did we remove?** Trash for articles and members, with restore.
 - **Who changed what?** Activity log for every admin action that matters.
 
-**Done when:** the proxy and the API both refuse a non-admin, every destructive
+**Done when:** the admin app's gate and the API both refuse a non-admin, every destructive
 action confirms and says what happens to related data, and each mutation lands
 in the activity log.
 
