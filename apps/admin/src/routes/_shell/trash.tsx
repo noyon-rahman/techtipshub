@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_shell/trash")({
     searchTerm,
   }),
   loader: ({ context: { queryClient }, deps }) =>
-    queryClient.ensureQueryData(adminTrashedBlogsOptions(deps)),
+    void queryClient.prefetchQuery(adminTrashedBlogsOptions(deps)),
   component: TrashPage,
 });
 

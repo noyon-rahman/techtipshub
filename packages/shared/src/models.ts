@@ -86,8 +86,11 @@ export interface IBlog {
   description?: string;
   slug: string;
   contentType: TContentType;
+  /** For a guest, a members-only article's `content` is a preview and this is true. */
   content: string;
   isLocked?: boolean;
+  /** Words in the full body, sent with a locked preview for the reading time. */
+  wordCount?: number;
   coverImage: string;
   category: ICategory;
   images: string[];

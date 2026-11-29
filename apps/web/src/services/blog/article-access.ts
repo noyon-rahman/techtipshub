@@ -1,37 +1,73 @@
 "use server";
 
+import envConfig from "@/config/env.config";
+import { ACCESS_TOKEN_COOKIE } from "@/lib/fetch-with-auth";
 import { readReaderSession } from "@/lib/reader-session";
+import { getSession } from "@/lib/session";
+import { cookies } from "next/headers";
 
 export interface ArticleAccessResult {
-  /** Whether this request carries a session. */
+  /** Whether this request carries a session cookie. */
   member: boolean;
-  /**
-   * Whether the body may be shown. Only a signed-in browser gets it: a crawler
-   * has no session, and a request that is not a browser is not the person the
-   * page is for.
-   */
+  /** Whether the API confirmed the session and sent the full body. */
   canRead: boolean;
+  /** The full body, only when `canRead`. */
+  content?: string;
 }
 
-/**
- * The reader's own answer to "may I read this article".
- *
- * An article page is prerendered once and served from the CDN to everyone, so
- * it cannot ask who is reading while it is built. This action does instead: it
- * runs on the server inside the page the browser already holds, reads that
- * request's session cookie, and returns the answer. The page around it is not
- * re-rendered; only the small client component that calls this changes.
- *
- * The answer is the cookie read and nothing else. Counting a view is not part
- * of deciding what to show, and it belongs to one place only: `BlogViewCounter`
- * records it from the browser, which is also where a guest's visitor id lives.
- */
-export const resolveArticleAccess = async (): Promise<ArticleAccessResult> => {
-  const session = await readReaderSession();
+type TArticleAnswer = { data?: { content?: unknown; isLocked?: boolean } };
 
-  if (!session.reader) {
-    return { member: session.member, canRead: false };
+/** The full body for this token, or undefined when the API sent a preview. */
+const fetchFullBody = async (slug: string, accessToken: string) => {
+  try {
+    const res = await fetch(
+      `${envConfig.baseApi}/blogs/${encodeURIComponent(slug)}`,
+      {
+        cache: "no-store",
+        headers: { authorization: `Bearer ${accessToken}` },
+      },
+    );
+    if (!res.ok) return undefined;
+
+    const { data } = (await res.json()) as TArticleAnswer;
+    if (!data || data.isLocked || typeof data.content !== "string") {
+      return undefined;
+    }
+
+    return data.content;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * The full body of a members-only article, for the reader asking.
+ *
+ * The prerendered page only holds the preview. The API decides whether the
+ * token is good, so a stale or forged cookie gets the prompt, not the body.
+ */
+export const resolveArticleAccess = async (
+  slug: string,
+): Promise<ArticleAccessResult> => {
+  const session = await readReaderSession();
+  const locked = { member: session.member, canRead: false };
+
+  if (!session.reader || !session.accessToken) return locked;
+
+  let content = await fetchFullBody(slug, session.accessToken);
+
+  // Article pages skip the proxy's token renewal, so an expired access token
+  // is renewed here (`getSession` writes the new cookies) and tried once more.
+  if (content === undefined) {
+    const renewed = await getSession();
+    const token = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
+
+    if (renewed.signedIn && token && token !== session.accessToken) {
+      content = await fetchFullBody(slug, token);
+    }
   }
 
-  return { member: session.member, canRead: session.member };
+  return content === undefined
+    ? locked
+    : { member: true, canRead: true, content };
 };

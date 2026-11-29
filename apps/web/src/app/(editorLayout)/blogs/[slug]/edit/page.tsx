@@ -6,6 +6,7 @@ import { getBlogBySlug } from "@/services/blog";
 import { IBlog } from "@/types";
 import { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { FiArrowLeft } from "react-icons/fi";
 import { HiOutlineArrowRight } from "react-icons/hi2";
 
@@ -29,6 +30,12 @@ const EditSingleBlog = async ({ params }: IProps) => {
     getCurrentUser().catch(() => null),
   ]);
   const blog = (data?.data as IBlog) ?? undefined;
+
+  // The API only sent a preview, so the token was not accepted. Saving that
+  // would overwrite the article with its first paragraphs.
+  if (blog?.isLocked) {
+    redirect(`/login?redirect=${encodeURIComponent(`blogs/${slug}/edit`)}`);
+  }
 
   // A missing article is a dead end, not a blank editor: the old screen
   // rendered an empty form from `{}`, so a removed blog looked editable.

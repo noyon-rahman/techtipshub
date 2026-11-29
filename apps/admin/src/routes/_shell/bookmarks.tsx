@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_shell/bookmarks")({
   validateSearch: bookmarksSearch,
   loaderDeps: ({ search }) => search,
   loader: ({ context: { queryClient }, deps }) =>
-    queryClient.ensureQueryData(adminBookmarksOptions(deps)),
+    void queryClient.prefetchQuery(adminBookmarksOptions(deps)),
   component: BookmarksPage,
 });
 

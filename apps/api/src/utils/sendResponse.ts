@@ -1,5 +1,6 @@
 import type { Context, Env } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
+import { lockMembersOnlyContent } from "../modules/blog/blog.preview";
 
 /**
  * Pagination block that rides beside a list answer.
@@ -34,6 +35,9 @@ type TSuccess<T> = {
  * The HTTP status is the only place the outcome is recorded. There is no
  * `success` flag and no `statusCode` in the body, so a caller reads the status
  * line and nothing else to tell 200 from 404.
+ *
+ * Without a `user` on the context, members-only article bodies are cut to a
+ * preview. Routes that should give signed-in callers the full body need `optionalAuth`.
  */
 const sendResponse = <
   T,
@@ -44,6 +48,14 @@ const sendResponse = <
   c: Context<E, P>,
   status: S,
   body: TSuccess<T>,
-) => c.json(body, status);
+) => {
+  const signedIn = Boolean((c as unknown as Context).get("user" as never));
+  const data =
+    signedIn || body.data === undefined
+      ? body.data
+      : lockMembersOnlyContent(body.data);
+
+  return c.json({ ...body, data }, status);
+};
 
 export default sendResponse;

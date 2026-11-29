@@ -13,6 +13,9 @@ build/
 .turbo/
 .next/cache
 
+# TanStack Router plugin scratch files
+.tanstack/
+
 # Environment files: never commit a real secret. Examples are tracked.
 .env
 .env.local

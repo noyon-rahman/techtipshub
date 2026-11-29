@@ -41,7 +41,11 @@ blogRouter.get(
   bookmarkController.getMyBookmarks,
 );
 
-blogRouter.get("/users/:userId", blogController.getAllBlogsByUserId);
+blogRouter.get(
+  "/users/:userId",
+  optionalAuth,
+  blogController.getAllBlogsByUserId,
+);
 
 // The member composer publishes JSON: its cover is already an asset, uploaded
 // the moment it was picked. Only the admin routes below still take a file.
@@ -52,7 +56,8 @@ blogRouter.post(
   blogController.create,
 );
 
-// get single blog by blog slug (open to everyone; the whole article is returned)
+// get single blog by blog slug. Open to everyone; a guest gets a preview of a
+// members-only article (see `blog.preview.ts`).
 blogRouter.get("/:slug", optionalAuth, blogController.getSingleBlog);
 
 blogRouter.delete(

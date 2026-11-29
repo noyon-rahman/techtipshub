@@ -877,9 +877,9 @@
 /* --------------------------------------------------------------------------
    Who may read the article body (/blogs/[slug]).
 
-   The page is a prerendered document served from the CDN, so it carries both
-   halves: the introduction with the members prompt, and the full body for
-   members. Which one is shown is decided by `data-article-view`, which
+   The page is a prerendered document served from the CDN. It carries the
+   introduction with the members prompt; the member half is filled in the
+   browser once the reader's token is accepted. Which one is shown is decided by `data-article-view`, which
    `ArticleAccess` writes on `[data-article-access]` once the server action has
    answered for the request that is reading the page.
 

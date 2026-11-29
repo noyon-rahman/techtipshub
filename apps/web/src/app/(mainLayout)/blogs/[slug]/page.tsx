@@ -10,6 +10,7 @@ import {
 import { ArticleTags } from "@/components/modules/blog/article-tags";
 import BlogComments from "@/components/modules/blog/blog-comments";
 import LockedArticle from "@/components/modules/blog/locked-article";
+import MemberArticleBody from "@/components/modules/blog/member-article-body";
 import ReadingProgress from "@/components/modules/blog/reading-progress";
 import { splitAfterIntro } from "@/components/modules/blog/split-article-intro";
 import ArticleAccess from "@/components/modules/blog/article-access";
@@ -162,12 +163,16 @@ export async function generateStaticParams() {
   return blogStaticParams();
 }
 
-const readingMinutes = (html?: string) => {
-  if (!html) return null;
-  const words = html
-    .replace(/<[^>]+>/g, " ")
-    .split(/\s+/)
-    .filter(Boolean).length;
+// A locked article's `content` is only the preview, so the API sends the full
+// body's `wordCount` alongside it.
+const readingMinutes = (html?: string, wordCount?: number) => {
+  if (!html && !wordCount) return null;
+  const words =
+    wordCount ??
+    (html ?? "")
+      .replace(/<[^>]+>/g, " ")
+      .split(/\s+/)
+      .filter(Boolean).length;
   return Math.max(1, Math.round(words / 220));
 };
 
@@ -219,7 +224,7 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
   // not wait on the reader check and the members prompt never appears.
   const isPublic = page.blog.access === "public";
 
-  const minutes = readingMinutes(content);
+  const minutes = readingMinutes(content, page.blog.wordCount);
   const loginHref = `/login?redirect=${encodeURIComponent(`blogs/${routeSlug}`)}`;
 
   // The author panel hides its Follow control on the reader's own article.
@@ -232,6 +237,12 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
   // cut where the member reading experience cuts the body for its ad. This is
   // the only version of the body a crawler is shown.
   const previewBody = articlePreviewHtml(content);
+
+  // Client components serialise their props into the page, so a members-only
+  // article hands them the preview, never the body.
+  const clientBlog = isPublic
+    ? page.blog
+    : { ...page.blog, content: previewBody };
 
   // The in-article unit goes between the opening paragraph and the rest. A
   // body with no safe paragraph break renders whole, with the ad after it.
@@ -264,10 +275,13 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
   );
 
   // The body for members. Ads sit inside it and only load once the reader is
-  // confirmed, so a cached copy watched by a guest requests nothing.
+  // confirmed. A members-only body is not in the document at all: it is
+  // fetched with the reader's token and rendered by `MemberArticleBody`.
   const memberColumn = (
     <>
-      {introSplit ? (
+      {!isPublic ? (
+        <MemberArticleBody slug={slug} />
+      ) : introSplit ? (
         <>
           <div
             className="tth-article mt-10 print:mt-0"
@@ -305,7 +319,7 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
         as the body (see `globals.css`) and costs the prerendered document
         nothing.
       */}
-      <ArticleEndMatter blog={page.blog} />
+      <ArticleEndMatter blog={clientBlog} />
     </>
   );
   // The two columns are always in the document; CSS picks one from
@@ -317,7 +331,7 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
   // above, so no check is mounted and no column is picked.
   const readableColumn = (
     <div data-article-access {...(isPublic && { "data-article-public": "" })}>
-      {!isPublic && <ArticleAccess key={slug} />}
+      {!isPublic && <ArticleAccess key={slug} slug={slug} />}
       {!isPublic && <div data-article-for="guest">{previewColumn}</div>}
       <div data-article-for="member">{memberColumn}</div>
     </div>

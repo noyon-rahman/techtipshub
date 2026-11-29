@@ -1,5 +1,6 @@
 import { createRouter } from "@tanstack/react-router";
 import { setUnauthorizedHandler } from "@/lib/api";
+import { sessionKey } from "@/lib/session";
 import { queryClient } from "@/providers/app-providers";
 import { routeTree } from "./routeTree.gen";
 import { RouteError, RouteNotFound, RouteSpinner } from "@/components/kit";
@@ -9,6 +10,7 @@ export const router = createRouter({
   context: { queryClient },
   defaultPreload: "intent",
   defaultPreloadStaleTime: 0,
+  defaultPendingMs: 200,
   defaultPendingComponent: RouteSpinner,
   defaultErrorComponent: RouteError,
   defaultNotFoundComponent: RouteNotFound,
@@ -28,6 +30,7 @@ declare module "@tanstack/react-router" {
  * still good; this only reacts to its answer.
  */
 setUnauthorizedHandler(() => {
+  queryClient.removeQueries({ queryKey: sessionKey });
   void router.navigate({
     to: "/login",
     search: { redirect: router.state.location.href },

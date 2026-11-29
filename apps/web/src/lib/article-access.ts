@@ -4,15 +4,10 @@ import type { TArticleAccess } from "@techtipshub/shared";
  * How much of an article a reader is allowed to see, and where the parts of
  * that decision live.
  *
- * A members-only article is prerendered with the whole body in it and served
- * from the CDN. Whether a particular visitor sees that body is decided after
- * the document arrives, on the server, from the visitor's own session - see
- * `ArticleAccess`. The response as a whole stays a plain static document, so
- * the CDN keeps serving it to everyone.
- *
- * If that check cannot be reached (scripting off, or an older cached document
- * without it), the visitor is shown the members prompt rather than the
- * article: the cached page carries the body for members, not for the public.
+ * A members-only article is prerendered with only its preview and served from
+ * the CDN; the API never sends a guest the body. A signed-in reader's body is
+ * fetched after the document arrives, with their own token - see
+ * `ArticleAccess`. If that fails, the reader sees the members prompt.
  *
  * A public article skips all of that: the page renders the full body for
  * everyone and is the canonical, indexable address it lives at.

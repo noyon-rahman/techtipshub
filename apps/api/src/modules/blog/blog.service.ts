@@ -550,13 +550,10 @@ const getBlogByProperty = async (key: string, value: string) => {
 
 // get a single blog by slug.
 //
-// Everyone gets the whole article, guests included. This endpoint is read by
-// the website's build and by its per-request render of a signed-in reader, and
-// the answer is cached and shared between them; a response that changed shape
-// with the caller's token would put a locked copy in front of members (or a
-// full copy in front of guests) depending on who happened to ask first.
-// Whether the body is shown is therefore a rendering decision made by the
-// website, which knows who is reading.
+// A guest asking for a members-only article gets a preview of the body, cut in
+// `sendResponse` (see `blog.preview.ts`). The website's build reads this
+// without a token, so its cached pages only ever hold the preview; a signed-in
+// reader's full body is fetched with their own token.
 //
 // A logged-in user still has the view recorded here, and gets the reconciled
 // total back.

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_shell/members")({
   validateSearch: membersSearch,
   loaderDeps: ({ search }) => search,
   loader: ({ context: { queryClient }, deps }) =>
-    queryClient.ensureQueryData(adminMembersOptions(deps)),
+    void queryClient.prefetchQuery(adminMembersOptions(deps)),
   component: MembersPage,
 });
 
