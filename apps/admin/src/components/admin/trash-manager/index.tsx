@@ -21,13 +21,13 @@ import {
   useDeleteUsersPermanentlyInBulk,
   useRestoreBlog,
   useRestoreUser,
-  useTrashedBlogs,
   useTrashedUsers,
 } from "@/hooks/admin-trash";
 import {
   useDeleteAdminBlogPermanently,
   useDeleteAdminBlogsPermanentlyInBulk,
   useTrashCounts,
+  useTrashedBlogs,
 } from "@/hooks/admin-blogs";
 import {
   useDeleteCategoryPermanently,

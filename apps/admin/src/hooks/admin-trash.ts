@@ -43,8 +43,6 @@ export const TRASH_PAGE_SIZE = 10;
 export type { ITrashParams };
 export type TTrashedUserParams = IAdminTrashParams;
 
-export { useTrashedBlogs } from "./admin-blogs";
-
 export const useTrashedUsers = (
   params: TTrashedUserParams = {},
 ): IAdminList<ITrashedUser, IAdminListResult<ITrashedUser>> => {

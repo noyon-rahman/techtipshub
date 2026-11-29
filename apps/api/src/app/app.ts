@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
 import connectToDatabase from "../db";
+import env from "../config/env";
 import mainRoutes from "../routes";
 import type { TAppBindings } from "../interface/bindings";
 import errorHandler, { notFound } from "./errorHandler";
@@ -22,7 +23,8 @@ app.use(
       // change, not a dashboard setting.
       "http://localhost:3001",
       "http://192.168.0.116:3000",
-      "https://techtipshub.vercel.app",
+      env.CLIENT_BASE_URL,
+      env.ADMIN_BASE_URL,
       "https://techtipshub-password-reset.vercel.app",
     ],
     credentials: true,
