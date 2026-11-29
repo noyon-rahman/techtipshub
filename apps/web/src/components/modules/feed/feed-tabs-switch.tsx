@@ -16,7 +16,7 @@ const FeedTabsSwitch = () => {
 
   if (!context) return null;
 
-  const { tab, setTab } = context;
+  const { tab, setTab, ready } = context;
 
   return (
     <div
@@ -25,7 +25,9 @@ const FeedTabsSwitch = () => {
       className="inline-flex items-center gap-1 rounded-[10px] border border-default/60 bg-default-100/70 p-1"
     >
       {feedTabs.map((item) => {
-        const active = tab === item.id;
+        // Until the stored tab is read no pill is shown, so a reader whose
+        // saved tab is not Recent never sees Recent highlighted first.
+        const active = ready && tab === item.id;
 
         return (
           <button
@@ -36,7 +38,7 @@ const FeedTabsSwitch = () => {
             aria-selected={active}
             aria-controls="feed-list"
             onClick={() => setTab(item.id)}
-            className={`rounded-[6px] px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`cursor-pointer rounded-[6px] px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               active
                 ? "bg-content-1 font-semibold text-foreground shadow-sm"
                 : "font-medium text-default-600 hover:text-foreground"

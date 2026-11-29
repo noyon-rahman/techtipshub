@@ -238,7 +238,7 @@ const FeedBlogs = ({
   );
 
   return (
-    <div className="w-full">
+    <div className={tabbed ? "w-full lg:pt-5" : "w-full"}>
       <div
         id={tabbed ? "feed-list" : undefined}
         role={tabbed ? "tabpanel" : undefined}

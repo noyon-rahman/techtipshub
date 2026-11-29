@@ -15,6 +15,11 @@ export const useFeedTabStore = create<FeedTabState>()(
     }),
     {
       name: "feed-tab",
+      // The server cannot know the stored tab, so it always renders Recent.
+      // Hydrating at module load would make the first client render disagree
+      // with that HTML and React would discard the subtree, flashing Recent
+      // before the stored tab. The provider rehydrates after mount instead.
+      skipHydration: true,
     },
   ),
 );

@@ -7,7 +7,11 @@ import { Skeleton } from "@heroui/skeleton";
  * because it depends on the session, which this fallback does not read.
  */
 const FeedSkeleton = () => (
-  <div className="w-full" aria-busy="true" aria-label="Loading articles">
+  <div
+    className="w-full lg:pt-5"
+    aria-busy="true"
+    aria-label="Loading articles"
+  >
     <div className="overflow-hidden rounded-[10px] border border-default/60 bg-content-1 dark:bg-background">
       <div className="border-b border-default/60 px-4 py-4 sm:px-5">
         <Skeleton className="h-7 w-32 rounded" />

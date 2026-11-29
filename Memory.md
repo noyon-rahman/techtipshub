@@ -447,6 +447,13 @@ Things known to be wrong or unfinished, in the order they matter.
 One line per meaningful change in state, with the phase it came from. This is
 the only history section here.
 
+- 2026-11-29: The feed tabs no longer flash Recent before the stored tab on
+  reload. The store sets `skipHydration` and `FeedTabProvider` rehydrates after
+  mount and exposes `ready`; both switches draw no active pill until it is true,
+  so the prerendered page and the first client render agree. The home feed
+  column takes `lg:pt-5`, which keeps its top border from merging with the
+  header hairline. The homepage stays statically prerendered.
+
 - 2026-11-29: `/search` is a search screen, not a filtered feed. It has a
   centred input and All/People/Articles/Categories filters in the centre
   column, with people rows from the public `GET /users/search?q=` (name or

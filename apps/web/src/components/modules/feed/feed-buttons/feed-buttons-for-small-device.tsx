@@ -22,7 +22,8 @@ const icons: Record<string, React.ReactNode> = {
  * bar scrolls sideways instead of wrapping onto a second line.
  */
 const itemClass = (active: boolean) => {
-  const base = "shrink-0 px-2 font-medium transition-colors min-[420px]:px-3";
+  const base =
+    "shrink-0 cursor-pointer px-2 font-medium transition-colors min-[420px]:px-3";
 
   return active
     ? `${base} bg-content-1 font-semibold text-foreground shadow-sm`
@@ -42,16 +43,16 @@ const FeedButtons = () => {
 
   if (pathname !== "/" || !context) return null;
 
-  const { tab, setTab } = context;
+  const { tab, setTab, ready } = context;
 
   return (
     <>
       {feedTabs.map((item) => (
         <Button
           key={item.id}
-          className={itemClass(tab === item.id)}
+          className={itemClass(ready && tab === item.id)}
           radius="full"
-          aria-pressed={tab === item.id}
+          aria-pressed={ready && tab === item.id}
           aria-controls="feed-list"
           onPress={() => setTab(item.id)}
           startContent={icons[item.id]}
