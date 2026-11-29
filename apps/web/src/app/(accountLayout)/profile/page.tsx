@@ -1,5 +1,3 @@
-import { AdSlot } from "@/components/adsense";
-import ProfileArticleList from "@/components/modules/profile/profile-article-list";
 import ProfileOwnPage from "@/components/modules/profile/profile-own";
 import ProfileHeader from "@/components/modules/profile/profile-header";
 import {
@@ -12,12 +10,9 @@ import Container from "@/components/ui/container";
 import ProfileShareDropdown from "@/components/ui/profile-share-dropdown";
 import { getProfileInfo } from "@/services/auth";
 import { getBlogsByUserId } from "@/services/blog";
-import { IBlog, IUser } from "@/types";
+import { IUser } from "@/types";
 import { Metadata } from "next";
 import { BiSupport } from "react-icons/bi";
-
-/** Articles requested on the first paint; the rest load a page at a time. */
-const PROFILE_PAGE_SIZE = 8;
 
 export async function generateMetadata(): Promise<Metadata> {
   const profileData = await getProfileInfo().catch(() => null);
@@ -81,17 +76,15 @@ const DynamicProfilePage = async () => {
     );
   }
 
+  // The articles themselves live at "Manage articles" (`/profile/blogs`); the
+  // profile only states how many there are, so one row is enough to read the
+  // total. Unknown stays unknown: the header leaves the count out.
   const blogsData = await getBlogsByUserId(user._id, {
-    limit: String(PROFILE_PAGE_SIZE),
+    limit: "1",
     page: "1",
   }).catch(() => null);
-  // Includes the signed-out case, where the service returns an empty list.
-  const blogs = Array.isArray(blogsData?.data)
-    ? (blogsData.data as IBlog[])
-    : [];
-  const totalBlogs = Number.isFinite(Number(blogsData?.meta?.total))
-    ? Number(blogsData?.meta?.total)
-    : blogs.length;
+  const total = Number(blogsData?.meta?.total);
+  const totalBlogs = Number.isFinite(total) ? total : undefined;
 
   return (
     <section className="py-10 lg:py-14">
@@ -100,6 +93,7 @@ const DynamicProfilePage = async () => {
           <ProfileHeader
             user={user}
             blogCount={totalBlogs}
+            blogsHref={manageBlogsPath}
             actions={
               <div className="flex flex-wrap items-center gap-2">
                 <ButtonLink
@@ -123,47 +117,6 @@ const DynamicProfilePage = async () => {
               Keyed by the stored timestamp so a save remounts it with the
               values the API now holds. */}
           <ProfileOwnPage key={user.updatedAt ?? "profile"} user={user} />
-
-          <section className="mt-10" aria-labelledby="profile-articles">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h2
-                id="profile-articles"
-                className="text-xl font-bold tracking-tight"
-              >
-                Your articles
-              </h2>
-              <p className="text-sm tabular-nums text-default-600">
-                {totalBlogs === 0
-                  ? "Nothing published yet"
-                  : `${totalBlogs.toLocaleString()} published · newest first`}
-              </p>
-            </div>
-
-            <div className="mt-5">
-              <ProfileArticleList
-                userId={user._id}
-                initialBlogs={blogs}
-                total={totalBlogs}
-                emptyMessage="You have not published anything yet. Your first blog starts here."
-              />
-            </div>
-
-            {totalBlogs === 0 && (
-              <div className="mt-5">
-                <ButtonLink href={writeBlogPath} radius="lg" color="primary">
-                  Start writing
-                </ButtonLink>
-              </div>
-            )}
-          </section>
-
-          {/* A profile with fewer than three published articles has no list to
-              frame an ad: nothing to put the unit after. */}
-          {totalBlogs >= 3 && (
-            <div className="mt-12">
-              <AdSlot variant="display" placement="own-profile-end" />
-            </div>
-          )}
         </div>
       </Container>
     </section>

@@ -1,6 +1,9 @@
 import FeedBlogs from "@/components/modules/feed";
 import { getBlogs } from "@/services/blog";
+import JsonLd, { breadcrumbLd, websiteId } from "@/components/seo/json-ld";
+import { articlePath } from "@/lib/article-access";
 import { categorySlug } from "@/lib/feed-routes";
+import { absoluteUrl } from "@/lib/seo";
 import { siteCategories } from "@/lib/site-settings";
 import { IBlog } from "@/types";
 import type { Metadata } from "next";
@@ -103,8 +106,36 @@ export default async function CategoryFeed({ params }: Props) {
     );
   }
 
+  const path = `/categories/${slug}`;
+
   return (
     <div>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: `${category.name} articles`,
+          description: category.description || undefined,
+          url: absoluteUrl(path),
+          isPartOf: { "@id": websiteId },
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: blogs.map((blog, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              url: absoluteUrl(articlePath(blog.slug)),
+              name: blog.title,
+            })),
+          },
+        }}
+      />
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Home", path: "/" },
+          { name: "Categories", path: "/categories" },
+          { name: category.name, path },
+        ])}
+      />
       <div className="mb-3">
         <Link
           href="/categories"

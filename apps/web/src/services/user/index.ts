@@ -205,3 +205,37 @@ export const updateSocialLinks = async (payload: {
   }
 };
 
+/** One person the signed-in member follows, as the left rail lists them. */
+export interface IFollowedWriter {
+  _id: string;
+  fullName: string;
+  username: string;
+  profilePicture?: string;
+}
+
+/**
+ * The first few people the signed-in member follows, plus how many in all.
+ * Read with the member's own session, so it is never cached.
+ */
+export const getMyFollowing = async (
+  limit = 5,
+): Promise<TLegacyBody<{ writers: IFollowedWriter[]; total: number }>> => {
+  try {
+    const res = await axiosInstance.get("/users/my-following", {
+      params: { limit, page: 1 },
+    });
+    const rows = (res.data?.data ?? []) as { following?: IFollowedWriter }[];
+
+    return {
+      success: true,
+      data: {
+        writers: rows
+          .map((row) => row.following)
+          .filter((writer): writer is IFollowedWriter => Boolean(writer)),
+        total: Number(res.data?.meta?.total ?? rows.length),
+      },
+    } as TLegacyBody<{ writers: IFollowedWriter[]; total: number }>;
+  } catch (err: any) {
+    return err?.response?.data ?? { success: false, message: err?.message };
+  }
+};

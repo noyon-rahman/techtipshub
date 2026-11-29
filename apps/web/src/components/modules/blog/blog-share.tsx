@@ -7,11 +7,25 @@ import { FaFacebook, FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import { FiCheck, FiLink, FiMail, FiShare2 } from "react-icons/fi";
 import { toast } from "@/lib/toast";
 
+type TSheetPlacement = "top-start" | "top-end" | "bottom-end" | "right-start";
+
 interface IProps {
   /** Canonical path of the article, e.g. `/blogs/my-blog`. */
   path: string;
   title: string;
+  /** Icon-only trigger, for the header and the reading rail. */
+  iconOnly?: boolean;
+  /** Where the sheet opens from the trigger. */
+  placement?: TSheetPlacement;
+  triggerClassName?: string;
 }
+
+const SHEET_PLACEMENT: Record<TSheetPlacement, string> = {
+  "top-start": "bottom-full left-0 mb-2",
+  "top-end": "bottom-full right-0 mb-2",
+  "bottom-end": "top-full right-0 mt-2",
+  "right-start": "left-full top-0 ml-2",
+};
 
 /** These values never change on their own, so there is nothing to subscribe to. */
 const subscribeToBrowser = () => () => {};
@@ -62,7 +76,13 @@ const targets = (url: string, title: string) => [
  * feedback, and the browser's native share on devices that support it (which
  * covers mobile apps the web can't open directly).
  */
-const BlogShare = ({ path, title }: IProps) => {
+const BlogShare = ({
+  path,
+  title,
+  iconOnly = false,
+  placement = "top-start",
+  triggerClassName,
+}: IProps) => {
   // Both values are browser facts, not React state: read them through
   // `useSyncExternalStore` so the sheet opens with a real link and the right
   // options on the very first interaction, without an effect writing state.
@@ -103,17 +123,34 @@ const BlogShare = ({ path, title }: IProps) => {
 
   return (
     <div className="relative print:hidden">
-      <Button
-        radius="lg"
-        variant="light"
-        size="sm"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        startContent={<FiShare2 aria-hidden className="size-4" />}
-        onPress={() => setOpen((value) => !value)}
-      >
-        Share
-      </Button>
+      {iconOnly ? (
+        <Button
+          isIconOnly
+          radius="sm"
+          variant="light"
+          size="sm"
+          aria-label="Share this article"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          className={triggerClassName}
+          onPress={() => setOpen((value) => !value)}
+        >
+          <FiShare2 aria-hidden className="size-[1.05rem]" />
+        </Button>
+      ) : (
+        <Button
+          radius="lg"
+          variant="light"
+          size="sm"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          className={triggerClassName}
+          startContent={<FiShare2 aria-hidden className="size-4" />}
+          onPress={() => setOpen((value) => !value)}
+        >
+          Share
+        </Button>
+      )}
 
       {open && (
         <>
@@ -129,7 +166,7 @@ const BlogShare = ({ path, title }: IProps) => {
           <div
             role="dialog"
             aria-label="Share this article"
-            className="absolute bottom-full left-0 z-50 mb-2 w-[min(16rem,calc(100vw-2rem))] rounded-[10px] border border-default/60 bg-content1 p-2 shadow-lg"
+            className={`absolute ${SHEET_PLACEMENT[placement]} z-50 w-[min(16rem,calc(100vw-2rem))] rounded-[10px] border border-default/60 bg-content1 p-2 shadow-lg`}
           >
             <ul className="grid gap-1">
               {targets(url, title).map((target) => (

@@ -43,7 +43,7 @@ const publicArticleUrl = (slug: string) =>
   `${envConfig.baseApi}/blogs/${encodeURIComponent(slug)}`;
 
 const commentsUrl = (blogId: string) =>
-  `${envConfig.baseApi}/blogs/${blogId}/comments?limit=100`;
+  `${envConfig.baseApi}/blogs/${blogId}/comments?sort=oldest&limit=20`;
 
 /**
  * One request to the API, read fresh.

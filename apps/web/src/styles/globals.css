@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@techtipshub/theme/article.css";
 @config "../../tailwind.config.js";
 @plugin "@tailwindcss/typography";
 
@@ -377,46 +378,7 @@
   line-height: 1.6;
 }
 
-/* Tables in the composer mirror `.tth-article table`: a bordered grid with the
-   caret's cell shaded, so it is obvious where typing lands. Not
-   `display: block` like the published one - a block table cannot be edited. */
-.tth-editor-content .tth-prose table {
-  display: table;
-  width: 100%;
-  max-width: 100%;
-  border-collapse: collapse;
-  table-layout: auto;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-.tth-editor-content .tth-prose th,
-.tth-editor-content .tth-prose td {
-  position: relative;
-  min-width: 4rem;
-  border: 1px solid var(--color-default-200);
-  padding: 0.4rem 0.6rem;
-  text-align: left;
-  vertical-align: top;
-}
-
-.tth-editor-content .tth-prose th {
-  background-color: var(--color-content-2);
-  font-weight: 600;
-}
-
-/* Tiptap puts `selectedCell` on the cells the selection covers. */
-.tth-editor-content .tth-prose .selectedCell::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-}
-
-.tth-editor-content .tth-prose table p {
-  margin: 0;
-}
+/* Tables (editor and article alike): `@techtipshub/theme/article.css`. */
 
 .tth-editor-content .tth-prose a {
   color: hsl(var(--heroui-primary-800));
@@ -475,26 +437,6 @@
 
 .tth-writing-surface .tth-editor-content .tth-prose > * + * {
   margin-top: 0.9em;
-}
-
-.tth-writing-surface .tth-editor-content h1 {
-  font-size: 1.75rem;
-  line-height: 1.25;
-  font-weight: 650;
-  margin-top: 1.6em;
-}
-
-.tth-writing-surface .tth-editor-content h2 {
-  font-size: 1.4rem;
-  line-height: 1.3;
-  font-weight: 650;
-  margin-top: 1.5em;
-}
-
-.tth-writing-surface .tth-editor-content h3 {
-  font-size: 1.2rem;
-  font-weight: 650;
-  margin-top: 1.4em;
 }
 
 .tth-writing-surface .tth-editor-content .tth-prose > :first-child {
@@ -603,40 +545,7 @@
   margin-top: 0.6em;
 }
 
-.tth-article h1,
-.tth-article h2,
-.tth-article h3,
-.tth-article h4 {
-  font-family: var(--type-editorial);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.22;
-  color: var(--color-foreground);
-  text-wrap: balance;
-}
-
-.tth-article h1 {
-  font-size: 1.6rem;
-  margin-top: 2.1em;
-}
-
-.tth-article h2 {
-  font-size: 1.4rem;
-  margin-top: 2.2em;
-  margin-bottom: 0.45em;
-}
-
-.tth-article h3 {
-  font-size: 1.2rem;
-  margin-top: 1.9em;
-  margin-bottom: 0.35em;
-}
-
-.tth-article h4 {
-  font-size: 1.05rem;
-  margin-top: 1.6em;
-  margin-bottom: 0.25em;
-}
+/* Headings (article and editor alike): `@techtipshub/theme/article.css`. */
 
 /* The body starts under its own picture, so the first block never carries a
    heading's top margin. */
@@ -818,43 +727,112 @@
   color: var(--color-default-600);
 }
 
-.tth-article table {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-.tth-article th,
-.tth-article td {
-  border-bottom: 1px solid var(--color-default-200);
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  vertical-align: top;
-}
-
-.tth-article th {
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--color-foreground);
-}
-
 .tth-article hr {
   border: 0;
   border-top: 1px solid var(--color-default-300);
   margin: 2.25rem 0;
 }
 
-.tth-article pre::-webkit-scrollbar,
-.tth-article table::-webkit-scrollbar {
+/* Code blocks get a header bar (language + copy) from `ArticleEnhancer`. The
+   bar and the block read as one object: the bar takes the top border and
+   radius, the block keeps the rest. */
+.tth-article .tth-code {
+  margin: 1.4em 0;
+}
+
+.tth-article .tth-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0.375rem 0.25rem 1rem;
+  background-color: var(--color-content-2);
+  border: 1px solid
+    color-mix(in srgb, var(--color-default-300) 70%, transparent);
+  border-bottom-color: color-mix(
+    in srgb,
+    var(--color-default-300) 45%,
+    transparent
+  );
+  border-radius: 10px 10px 0 0;
+  font-size: 0.75rem;
+  color: var(--color-default-600);
+}
+
+.tth-article .tth-code-bar > span {
+  font-family:
+    "Fira Code", var(--font-mono), ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+}
+
+.tth-article .tth-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  padding: 0 0.5rem;
+  border-radius: 6px;
+  font: inherit;
+  color: var(--color-default-600);
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.tth-article .tth-code-copy:hover {
+  background-color: var(--color-default-100);
+  color: var(--color-foreground);
+}
+
+.tth-article .tth-code-copy:focus-visible {
+  outline: 2px solid hsl(var(--heroui-focus));
+  outline-offset: 1px;
+}
+
+.tth-article .tth-code > pre {
+  margin: 0;
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+/* Section links: ids come from `ArticleEnhancer`; the "#" shows on hover or
+   focus so a reader can copy a link to one section. */
+.tth-article h2[id],
+.tth-article h3[id] {
+  scroll-margin-top: 8rem;
+}
+
+.tth-article .tth-heading-anchor {
+  margin-left: 0.4em;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+  color: var(--color-default-400);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.tth-article h2:hover .tth-heading-anchor,
+.tth-article h3:hover .tth-heading-anchor,
+.tth-article .tth-heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+.tth-article .tth-heading-anchor:hover {
+  color: var(--color-foreground);
+}
+
+@media (hover: none) {
+  .tth-article .tth-heading-anchor {
+    display: none;
+  }
+}
+
+.tth-article pre::-webkit-scrollbar {
   height: 0.375rem;
 }
 
-.tth-article pre::-webkit-scrollbar-thumb,
-.tth-article table::-webkit-scrollbar-thumb {
+.tth-article pre::-webkit-scrollbar-thumb {
   background: var(--color-default-300);
   border-radius: 9999px;
 }
@@ -925,4 +903,17 @@
 
 [data-article-access][data-article-public] [data-article-for] {
   display: block;
+}
+
+@media print {
+  .tth-article .tth-code-bar,
+  .tth-article .tth-heading-anchor {
+    display: none;
+  }
+
+  .tth-article .tth-code > pre {
+    border-top: 1px solid
+      color-mix(in srgb, var(--color-default-300) 70%, transparent);
+    border-radius: 10px;
+  }
 }

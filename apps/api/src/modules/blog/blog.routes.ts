@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { USER_ROLE } from "../../constant";
 import type { TAppBindings } from "../../interface/bindings";
 import { auth, optionalAuth, validate, withUploads } from "../../middlewares";
+import { commentController } from "../comment/comment.controller";
 import { commentValidationSchema } from "../comment/comment.validation";
 import { bookmarkController } from "../bookmark/bookmark.controller";
 import { blogController } from "./blog.controller";
@@ -106,5 +107,11 @@ blogRouter.post(
 );
 
 blogRouter.get("/:id/comments", blogController.getAllCommentsByBlogId);
+
+blogRouter.get(
+  "/:id/comments/liked",
+  auth(USER_ROLE.USER, USER_ROLE.ADMIN),
+  commentController.getLikedIds,
+);
 
 export default blogRouter;

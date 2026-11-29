@@ -17,7 +17,7 @@ import type { IBlog } from "@/types";
 /** The API accepts generous limits, but a build should not ask for one. */
 const PAGE_SIZE = 100;
 
-type BlogListRow = Pick<
+export type BlogListRow = Pick<
   IBlog,
   | "_id"
   | "slug"
@@ -28,8 +28,11 @@ type BlogListRow = Pick<
   | "tags"
   | "access"
 > & {
+  description?: string;
+  publishedAt?: string;
   coverImage?: string;
   author?: { fullName?: string; username?: string };
+  category?: { name?: string };
 };
 
 type BlogListAnswer = {

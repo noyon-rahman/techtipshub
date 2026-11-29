@@ -1,4 +1,6 @@
+import BlogShare from "@/components/modules/blog/blog-share";
 import BlogViewCounter from "@/components/modules/blog/blog-view-counter";
+import BookmarkButton from "@/components/ui/bookmark-button";
 import FollowUnFollowButton from "@/components/ui/follow-unfollow-button";
 import UserAvatar from "@/components/ui/user-avatar";
 import { publicProfilePath } from "@/lib/blog-routes";
@@ -7,9 +9,9 @@ import type { ICategory } from "@/types/category.type";
 import type { IUser } from "@/types/user.type";
 import { formatBlogDate } from "@/utils";
 import Link from "next/link";
-import { FiArrowLeft } from "react-icons/fi";
 
 interface IProps {
+  blogId: string;
   slug: string;
   title: string;
   author?: Partial<IUser>;
@@ -23,14 +25,16 @@ interface IProps {
 /**
  * The article's opening screen.
  *
- * Follows DESIGN.md's identity motif (the left-aligned measure): the back
- * link, category, title, byline and the divider between them all start on the
+ * Follows DESIGN.md's identity motif (the left-aligned measure): the
+ * category, title, byline and the divider between them all start on the
  * reading column's left edge. The category is a quiet amber word above the
  * title rather than a pill, and the byline is one ruled row: identity on the
  * left, the one action (Follow) on the far right, the facts on a muted line
- * under it. Nothing here is a card; hairlines do the framing.
+ * under it. Nothing here is a card; hairlines do the framing. The way back is
+ * the page's title bar above it, not a link here.
  */
 const ArticleHeader = ({
+  blogId,
   slug,
   title,
   author,
@@ -46,16 +50,8 @@ const ArticleHeader = ({
 
   return (
     <header>
-      <Link
-        href="/"
-        className="inline-flex min-h-11 items-center gap-1.5 text-sm text-default-600 transition-colors hover:text-primary-accessible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus print:hidden"
-      >
-        <FiArrowLeft aria-hidden className="size-4" />
-        All articles
-      </Link>
-
       {category?.name && (
-        <p className="mt-5">
+        <p>
           <Link
             href={categoryPath(category.name)}
             className="tth-label text-primary-accessible underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -120,12 +116,35 @@ const ArticleHeader = ({
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-default-600">
-          {minutes !== null && (
-            <span className="whitespace-nowrap">{minutes} min read</span>
-          )}
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-default-600">
+            {minutes !== null && (
+              <span className="whitespace-nowrap">{minutes} min read</span>
+            )}
 
-          <BlogViewCounter key={slug} slug={slug} fallback={views} />
+            <BlogViewCounter key={slug} slug={slug} fallback={views} />
+          </div>
+
+          {/* Save and share up front, where a reader decides to come back to
+              this later; the end matter repeats share for those who finish. */}
+          <div className="-my-1.5 -mr-2 flex shrink-0 items-center print:hidden">
+            <BookmarkButton
+              blogId={blogId}
+              slug={slug}
+              isIconOnly
+              size="sm"
+              radius="sm"
+              variant="light"
+              className="!size-9 !min-w-9 !px-0"
+            />
+            <BlogShare
+              path={`/blogs/${slug}`}
+              title={title}
+              iconOnly
+              placement="bottom-end"
+              triggerClassName="!size-9 !min-w-9 text-default-600"
+            />
+          </div>
         </div>
       </div>
     </header>

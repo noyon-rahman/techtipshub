@@ -140,3 +140,7 @@ export const safeRedirectPath = (raw: string | null | undefined) => {
   if (path.startsWith("//")) return "/";
   return path;
 };
+
+/** The list of members someone follows. */
+export const followingPath = (username: string) =>
+  `/@${encodeURIComponent(username)}/following`;

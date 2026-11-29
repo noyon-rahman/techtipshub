@@ -10,6 +10,7 @@ import blogRoutes from "../modules/blog/blog.routes";
 import uploadRoutes from "../modules/upload/upload.routes";
 import userRoutes from "../modules/user/user.routes";
 import viewRoutes from "../modules/view/view.routes";
+import streakRoutes from "../modules/streak/streak.routes";
 import type { TAppBindings } from "../interface/bindings";
 
 const router = new Hono<TAppBindings>();
@@ -26,6 +27,7 @@ const moduleRoutes = [
   { path: "/newsletter", routes: newsletterRoutes },
   // Unique-reader view counting for guests and signed-in readers alike.
   { path: "/views", routes: viewRoutes },
+  { path: "/streak", routes: streakRoutes },
   // Covers go through the API and are deleted from here; the signature stays
   // for browser-to-Cloudinary direct uploads.
   { path: "/uploads", routes: uploadRoutes },

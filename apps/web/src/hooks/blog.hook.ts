@@ -1,20 +1,20 @@
 import {
-  commentOnBlog,
   createBlog,
   updateBlogByUserUsingId,
   getVoteStatus,
   voteOnBlog,
   deleteBlogByUserUsingId,
-  deleteCommentByUser,
-  updateCommentByUser,
 } from "@/services/blog";
 import { messageOf } from "@/lib/api-error";
 import type { IVoteResult, TVoteType } from "@techtipshub/shared";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { STREAK_QUERY_KEY } from "@/hooks/streak.hook";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "@/lib/toast";
 
 export const useCreateBlog = () => {
+  const queryClient = useQueryClient();
+
   return useMutation<any, Error, Record<string, unknown>>({
     mutationKey: ["CREATE_BLOG"],
     mutationFn: async (payload) => await createBlog(payload),
@@ -31,6 +31,8 @@ export const useCreateBlog = () => {
         toast.success("Article created.", {
           id: "create-blog",
         });
+        // A publish is what moves the streak, so the header count re-reads.
+        queryClient.invalidateQueries({ queryKey: STREAK_QUERY_KEY });
       }
     },
   });
@@ -384,26 +386,6 @@ export const useVoteState = (blogId: string, pageCounts: IVoteCounts) => {
   };
 };
 
-export const useCommentOnBlog = () => {
-  return useMutation<any, Error, { blogId: string; payload: FormData }>({
-    mutationKey: ["COMMENT_ON_BLOG"],
-    mutationFn: async ({ blogId, payload }) =>
-      await commentOnBlog(blogId, payload),
-    onSuccess: (data) => {
-      if (!data?.success) {
-        toast.error(data?.message || "Your comment was not posted.", {
-          id: "comment-on-blog",
-        });
-      }
-      if (data.success) {
-        toast.success("Comment posted.", {
-          id: "comment-on-blog",
-        });
-      }
-    },
-  });
-};
-
 export const useDeleteBlogByUserUsingId = () => {
   return useMutation<any, Error, string>({
     mutationKey: ["DELETE_BLOG_BY_USER"],
@@ -448,45 +430,6 @@ export const useUpdateBlogByUserUsingId = () => {
         error.message || "The changes were not saved. Check your connection.",
         { id: "update-blog-by-user" },
       );
-    },
-  });
-};
-
-export const useDeleteCommentByUser = () => {
-  return useMutation<any, Error, string>({
-    mutationKey: ["DELETE_COMMENT_BY_USER"],
-    mutationFn: async (commentId) => await deleteCommentByUser(commentId),
-    onSuccess: (data) => {
-      if (!data?.success) {
-        toast.error(data?.message || "The comment was not deleted.", {
-          id: "delete-comment-by-user",
-        });
-      }
-      if (data.success) {
-        toast.success("Comment deleted.", {
-          id: "delete-comment-by-user",
-        });
-      }
-    },
-  });
-};
-
-export const useUpdateCommentByUser = () => {
-  return useMutation<any, Error, { commentId: string; payload: FormData }>({
-    mutationKey: ["UPDATE_COMMENT_BY_USER"],
-    mutationFn: async ({ commentId, payload }) =>
-      await updateCommentByUser(commentId, payload),
-    onSuccess: (data) => {
-      if (!data?.success) {
-        toast.error(data?.message || "The comment was not updated.", {
-          id: "update-comment-by-user",
-        });
-      }
-      if (data.success) {
-        toast.success("Comment updated.", {
-          id: "update-comment-by-user",
-        });
-      }
     },
   });
 };

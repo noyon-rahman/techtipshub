@@ -40,6 +40,16 @@ Conventions: [`Rules.md`](./Rules.md).
 
 ### Working, end to end
 
+- Daily streak: a day counts when a signed-in member uses the site. The
+  header's flame button checks in on each page load and on tab focus
+  (`POST /streak/me/check-in`, idempotent per day); a publish under their own
+  byline also counts (`blogService.create`, after commit; a failed streak write
+  never fails the publish). One `streaks` row per member stores runs as
+  `{start, end}` date strings on the member's calendar, plus best, points and
+  restores. Rules and milestones live in `packages/shared/src/streak.ts`. The
+  header's flame button opens the panel (`components/modules/streak/`); reads
+  and restores are server actions, so the browser proxy list is unchanged.
+  Not yet wired into the admin app.
 - Accounts: register, log in, Google sign-in, forget and reset password, sign
   out. Blocked and deleted accounts refused everywhere.
 - Articles: composer and editor with drafts, publish, cover image, category,
@@ -162,6 +172,14 @@ Things known to be wrong or unfinished, in the order they matter.
 
 ## Traps and hard-won notes
 
+- **`apps/api/.env.development` points at the production database.** Anything
+  run with it writes to live data. For local checks, start the API with
+  `DATABASE_URL` set to the local `mongodb://127.0.0.1:27017/<scratch>`; note
+  the local server is standalone, so routes that use a transaction (publish)
+  answer 503 there. Stop that API when done: the web dev server caches feed
+  fetches for 30 minutes in `apps/web/.next/dev/cache/fetch-cache`, so an empty
+  feed from a scratch database outlives the switch back. Delete the entries
+  with `"total":0` and restart `next dev`.
 - **HeroUI's `Modal` is dismissable unless told otherwise.** `isDismissable`
   defaults to `true`, so a press anywhere outside the panel closes it. For a
   confirm or a dialog with typed input that reads as the dialog "auto-closing"

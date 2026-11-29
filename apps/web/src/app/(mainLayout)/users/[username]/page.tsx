@@ -1,5 +1,6 @@
 import { AdSlot } from "@/components/adsense";
 import ProfileHeader from "@/components/modules/profile/profile-header";
+import { NavbarTitle } from "@/components/shared/navbar/navbar-title";
 import ProfileArticleList from "@/components/modules/profile/profile-article-list";
 import ButtonLink from "@/components/ui/button-link";
 import Container from "@/components/ui/container";
@@ -7,7 +8,9 @@ import FollowUnFollowButton from "@/components/ui/follow-unfollow-button";
 import ProfileShareDropdown from "@/components/ui/profile-share-dropdown";
 import { getBlogsByUserId } from "@/services/blog";
 import { getUserByUsername } from "@/services/user";
+import JsonLd, { breadcrumbLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site";
+import { absoluteUrl } from "@/lib/seo";
 import { allBlogsForBuild } from "@/lib/blog-index";
 import { publicProfilePath } from "@/lib/blog-routes";
 import { redirectRetiredHandle } from "@/lib/profile-redirect";
@@ -133,10 +136,41 @@ const GetUserByIdPage = async ({ params }: Props) => {
     ? Number(blogsData?.meta?.total)
     : blogs.length;
 
+  const displayName = user.fullName || user.username || handle;
+  const profilePath = publicProfilePath(user.username ?? handle);
+
   return (
     <section className="py-10 lg:py-14">
       <Container>
         <div className="mx-auto w-full max-w-read">
+          <JsonLd
+            data={{
+              "@context": "https://schema.org",
+              "@type": "ProfilePage",
+              url: absoluteUrl(profilePath),
+              dateCreated: user.createdAt,
+              mainEntity: {
+                "@type": "Person",
+                name: displayName,
+                alternateName: user.username ? `@${user.username}` : undefined,
+                identifier: user._id,
+                description: user.bio || undefined,
+                image: user.profilePicture || undefined,
+                url: absoluteUrl(profilePath),
+              },
+            }}
+          />
+          <JsonLd
+            data={breadcrumbLd([
+              { name: "Home", path: "/" },
+              { name: displayName, path: profilePath },
+            ])}
+          />
+          <NavbarTitle
+            title={displayName}
+            verified={Boolean(user.isVerified)}
+            subtitle={`${totalBlogs.toLocaleString()} ${totalBlogs === 1 ? "article" : "articles"}`}
+          />
           <ProfileHeader
             user={user}
             blogCount={totalBlogs}

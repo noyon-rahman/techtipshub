@@ -1,5 +1,6 @@
 "use client";
 
+import ArticlePdfButton from "@/components/modules/blog/article-pdf-button";
 import BlogShare from "@/components/modules/blog/blog-share";
 import CommentJumpButton from "@/components/modules/blog/comment-jump-button";
 import NewsletterSignup from "@/components/modules/newsletter/newsletter-signup";
@@ -98,14 +99,12 @@ export const ArticleEndMatter = ({ blog }: EndMatterProps) => {
         </div>
 
         {/* The existing controls keep their own props; this wrapper only lifts
-            their hit area to the 44px touch minimum. No download control here:
-            `PDFDownloadLink` renders its document as soon as it mounts, so a
-            hidden or decorative one still builds a PDF in every reader's
-            browser (and throws inside pdfkit when the output stream is null).
-            Nothing is mounted unless a reader can actually press it. */}
+            their hit area to the 44px touch minimum. The PDF is built on the
+            press (see `ArticlePdfButton`), never on mount. */}
         <div className="flex flex-wrap items-center gap-1 [&_button]:min-h-11 [&_button]:min-w-11">
           <CommentJumpButton count={totalComments ?? 0} />
           <BlogShare path={`/blogs/${slug}`} title={title} />
+          <ArticlePdfButton blog={blog} />
         </div>
       </div>
     </section>

@@ -6,6 +6,7 @@ import { Providers } from "../providers";
 import { siteConfig } from "@/config/site";
 import { siteOrigin } from "@/lib/seo";
 import AdSense from "@/components/adsense";
+import JsonLd, { siteGraphLd } from "@/components/seo/json-ld";
 import { GoogleTagManager, GoogleAnalytics } from "@next/third-parties/google";
 
 /**
@@ -21,7 +22,12 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: {
+      "application/rss+xml": [{ url: "/rss.xml", title: siteConfig.name }],
+    },
+  },
   icons: {
     icon: [
       { url: "/brand/favicon.ico", sizes: "any" },
@@ -88,6 +94,7 @@ export default function RootLayout({
           fontDisplay.variable,
         )}
       >
+        <JsonLd data={siteGraphLd} />
         <Providers themeProps={{ attribute: "class", defaultTheme: "dark" }}>
           {children}
         </Providers>

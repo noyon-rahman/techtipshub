@@ -19,7 +19,12 @@ export const metadata: Metadata = {
     "The newest tech tips, tutorials and articles from TechTipsHub. Switch to For you for your topics, or Following for the writers you follow.",
   keywords:
     "TechTipsHub, tech feed, latest articles, tutorials, technology, programming, web development, software, gadgets",
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: {
+      "application/rss+xml": [{ url: "/rss.xml", title: "TechTipsHub" }],
+    },
+  },
   openGraph: {
     url: "/",
     title: "Recent articles",

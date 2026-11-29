@@ -19,6 +19,7 @@ const staticPages: Array<{
 }> = [
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/features", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/categories", priority: 0.7, changeFrequency: "weekly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.6, changeFrequency: "monthly" },
   { path: "/community-guidelines", priority: 0.4, changeFrequency: "yearly" },
@@ -74,6 +75,7 @@ const articleEntries = async (): Promise<MetadataRoute.Sitemap> => {
     lastModified: new Date(row.updatedAt || row.createdAt || Date.now()),
     changeFrequency: "weekly",
     priority: 0.7,
+    images: row.coverImage ? [row.coverImage] : undefined,
   }));
 };
 

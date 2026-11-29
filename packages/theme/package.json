@@ -13,6 +13,7 @@
     "./tailwind": "./tailwind.js",
     "./heroui-plugin": "./heroui-plugin.cjs",
     "./tokens.css": "./src/tokens.css",
+    "./article.css": "./src/article.css",
     "./package.json": "./package.json"
   },
   "dependencies": {

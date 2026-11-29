@@ -18,6 +18,12 @@ const nextConfig = {
    * image. The envelope a multipart action adds is small, so the file limit plus
    * a little is enough, and it stays under the host's request cap.
    */
+  // Markdown copies of articles for AI readers, served by `app/md/blogs/[slug]`.
+  async rewrites() {
+    return [
+      { source: "/blogs/:slug([^/]+)\\.md", destination: "/md/blogs/:slug" },
+    ];
+  },
   experimental: {
     agentUpgrade: "security",
     serverActions: {

@@ -1,5 +1,7 @@
 import { AdSlot, MemberAdSlot } from "@/components/adsense";
 import ArticleHeader from "@/components/modules/blog/article-header";
+import { ArticleEnhancer } from "@/components/modules/blog/article-outline";
+import ArticleReadingBar from "@/components/modules/blog/article-reading-bar";
 import ArticleState from "@/components/modules/blog/article-state";
 import {
   ArticleAuthor,
@@ -11,18 +13,27 @@ import { ArticleTags } from "@/components/modules/blog/article-tags";
 import BlogComments from "@/components/modules/blog/blog-comments";
 import LockedArticle from "@/components/modules/blog/locked-article";
 import MemberArticleBody from "@/components/modules/blog/member-article-body";
+import MoreFromAuthor from "@/components/modules/blog/more-from-author";
 import ReadingProgress from "@/components/modules/blog/reading-progress";
 import { splitAfterIntro } from "@/components/modules/blog/split-article-intro";
 import ArticleAccess from "@/components/modules/blog/article-access";
 import Container from "@/components/ui/container";
+import { NavbarTitle } from "@/components/shared/navbar/navbar-title";
+import JsonLd, {
+  breadcrumbLd,
+  organizationId,
+  websiteId,
+} from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site";
+import { markdownPath } from "@/lib/ai-index";
+import { categoryPath } from "@/lib/feed-routes";
 import {
   ARTICLE_PREVIEW_PARAM,
   ARTICLE_PREVIEW_VALUE,
   articleIndexablePath,
 } from "@/lib/article-access";
 import { articlePreviewHtml } from "@/lib/article-preview";
-import { excerpt } from "@/lib/seo";
+import { absoluteUrl, excerpt } from "@/lib/seo";
 import { decodeSlug } from "@/lib/slug";
 import { getArticlePage } from "@/services/blog/article-page";
 import { blogForBuild, blogStaticParams } from "@/lib/blog-index";
@@ -127,7 +138,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: title,
     description: description,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      types: { "text/markdown": markdownPath(slug) },
+    },
     keywords: [...(tags ?? []), siteConfig.name, "blog post", "tutorial"],
     authors: author?.fullName
       ? [{ name: author.fullName, url: `/users/${author.username}` }]
@@ -223,6 +237,9 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
   // A public article is the same document for every visitor, so its body does
   // not wait on the reader check and the members prompt never appears.
   const isPublic = page.blog.access === "public";
+  const canonicalUrl = absoluteUrl(
+    articleIndexablePath(slug, page.blog.access),
+  );
 
   const minutes = readingMinutes(content, page.blog.wordCount);
   const loginHref = `/login?redirect=${encodeURIComponent(`blogs/${routeSlug}`)}`;
@@ -320,6 +337,10 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
         nothing.
       */}
       <ArticleEndMatter blog={clientBlog} />
+
+      {/* In the member half for the same reason as the end matter: a guest on
+          a members-only article has nothing yet to vote on or save. */}
+      <ArticleReadingBar blog={clientBlog} />
     </>
   );
   // The two columns are always in the document; CSS picks one from
@@ -333,7 +354,12 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
     <div data-article-access {...(isPublic && { "data-article-public": "" })}>
       {!isPublic && <ArticleAccess key={slug} slug={slug} />}
       {!isPublic && <div data-article-for="guest">{previewColumn}</div>}
-      <div data-article-for="member">{memberColumn}</div>
+      <div
+        data-article-for="member"
+        className={isPublic ? undefined : "tth-members-body"}
+      >
+        {memberColumn}
+      </div>
     </div>
   );
 
@@ -341,47 +367,69 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
     <section className="pb-16">
       <ReadingProgress targetId="article-body" />
       <Container>
+        <NavbarTitle
+          title={`Post by ${author?.fullName || author?.username || "a member"}`}
+        />
         <article
           id="article-body"
           itemScope
           itemType="https://schema.org/BlogPosting"
           className="mx-auto max-w-read scroll-mt-20 pt-4 print:max-w-xl print:pt-0"
         >
+          <ArticleEnhancer rootId="article-body" />
           {/* Structured data: who wrote it, when, and what it is about. Search
               results and readers both get the byline from one place. */}
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "BlogPosting",
-                headline: title,
-                description: excerpt(content, 160),
-                image: coverImage ? [coverImage] : undefined,
-                datePublished: createdAt,
-                dateModified: updatedAt ?? createdAt,
-                author: author?.fullName
-                  ? {
-                      "@type": "Person",
-                      name: author.fullName,
-                      url: `${siteConfig.url}/users/${author.username}`,
-                    }
-                  : undefined,
-                publisher: {
-                  "@type": "Organization",
-                  name: siteConfig.name,
-                  logo: {
-                    "@type": "ImageObject",
-                    url: `${siteConfig.url}/brand/icon-512.png`,
-                  },
+          <JsonLd
+            data={{
+              "@context": "https://schema.org",
+              "@type": "BlogPosting",
+              "@id": `${canonicalUrl}#article`,
+              headline: title,
+              description: excerpt(content, 160),
+              image: coverImage ? [coverImage] : undefined,
+              datePublished: page.blog.publishedAt ?? createdAt,
+              dateModified: updatedAt ?? createdAt,
+              author: author?.fullName
+                ? {
+                    "@type": "Person",
+                    name: author.fullName,
+                    url: absoluteUrl(`/users/${author.username}`),
+                  }
+                : undefined,
+              publisher: { "@id": organizationId },
+              isPartOf: { "@id": websiteId },
+              mainEntityOfPage: canonicalUrl,
+              articleSection: category?.name,
+              keywords: tags?.join(", "),
+              wordCount: page.blog.wordCount,
+              inLanguage: "en",
+              // Google's markup for gated text, so the preview-versus-member
+              // difference is not read as cloaking.
+              isAccessibleForFree: isPublic,
+              ...(!isPublic && {
+                hasPart: {
+                  "@type": "WebPageElement",
+                  isAccessibleForFree: false,
+                  cssSelector: ".tth-members-body",
                 },
-                mainEntityOfPage: `${siteConfig.url}${articleIndexablePath(slug, page.blog.access)}`,
-                keywords: tags?.join(", "),
               }),
             }}
           />
+          <JsonLd
+            data={breadcrumbLd([
+              { name: "Home", path: "/" },
+              ...(category?.name && categoryPath(category.name) !== "/"
+                ? [{ name: category.name, path: categoryPath(category.name) }]
+                : []),
+              {
+                name: title,
+                path: articleIndexablePath(slug, page.blog.access),
+              },
+            ])}
+          />
           <div id="article-start" className="scroll-mt-24">
             <ArticleHeader
+              blogId={_id}
               slug={routeSlug}
               title={title}
               author={author}
@@ -415,6 +463,8 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
 
           <ArticleAuthor author={author} isOwnArticle={isOwnArticle} />
 
+          <MoreFromAuthor author={author} currentId={_id} />
+
           {/* Multiplex is a recommendation grid: it belongs where the reader
               has finished and is choosing what to read next, not mid-article.
               It replaces the old display unit here; two ad blocks back to back
@@ -426,6 +476,7 @@ const DynamicBlogPage = async ({ params, searchParams }: Props) => {
           <div className="mt-14">
             <BlogComments
               blogId={_id}
+              authorId={author?._id}
               comments={comments}
               totalComments={totalComments ?? 0}
               redirectPath={`blogs/${routeSlug}`}

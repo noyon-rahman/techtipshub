@@ -9,6 +9,14 @@ const commentRouter = new Hono<TAppBindings>();
 
 // Listing and moderation live under "/admin/comments".
 
+commentRouter.get("/:id/replies", commentController.getReplies);
+
+commentRouter.post(
+  "/:id/like",
+  auth(USER_ROLE.USER, USER_ROLE.ADMIN),
+  commentController.toggleLike,
+);
+
 commentRouter.delete(
   "/:id",
   auth(USER_ROLE.USER, USER_ROLE.ADMIN),
