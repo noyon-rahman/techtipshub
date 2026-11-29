@@ -60,7 +60,14 @@ const cookieOptions = () =>
   ({
     secure: config.NODE_ENV === "production",
     httpOnly: true,
-    sameSite: "Lax",
+    // In production the admin app and the API live on different eTLD+1 origins
+    // (e.g. admin-techtipshub.vercel.app vs api-techtipshub.vercel.app). Both
+    // subdomains of vercel.app count as separate sites under the Public Suffix
+    // List, so SameSite:Lax silently drops the cookie from cross-site XHR
+    // requests and every session check returns signedIn:false. None+Secure is
+    // the only value that sends the cookie across those origins; the CORS
+    // allowlist already limits which origins may attach credentials.
+    sameSite: config.NODE_ENV === "production" ? "None" : "Lax",
     path: "/",
     maxAge: COOKIE_MAX_AGE,
   }) as const;
